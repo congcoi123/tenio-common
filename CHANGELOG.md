@@ -79,3 +79,9 @@
 - Added regression tests for configuration parsing, task startup and cancellation races, and concurrent builder borrowing, returns, and cleanup.
 - Replaced the obsolete JUnit Platform runner dependency with the suite API so Maven discovers and executes the JUnit 5 tests.
 - Scoped static mocks in `StringUtilityTest` so they are closed before subsequent tests run.
+
+## 1.1.0 2026-12-07 Performance and reliability release
+- Encodes Zero primitives, arrays, and nested collections into a shared buffer with geometric growth. String arrays encode each item to UTF-8 once. The existing Zero wire format is preserved.
+- Enforces the nesting limit while encoding Zero collections, so inputs beyond the limit fail with `IllegalArgumentException`.
+- Returns `-1` from `TaskManager.getRemainTime` if a task clears its scheduler during shutdown.
+- Expands regression coverage for immutable snapshots, Zero collections, MessagePack maps, and large and deeply nested Zero payloads.
