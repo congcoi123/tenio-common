@@ -269,8 +269,7 @@ public final class ZeroUtility {
   }
 
   @SuppressWarnings("unchecked")
-  private static ByteBuffer encodeElement(
-      ByteBuffer buffer, ZeroType type, Object data, int depth) {
+  private static ByteBuffer encodeElement(ByteBuffer buffer, ZeroType type, Object data, int depth) {
     switch (type) {
       case NULL -> buffer = encodeNull(buffer);
       case BOOLEAN -> buffer = encodeBoolean(buffer, (Boolean) data);
@@ -693,8 +692,7 @@ public final class ZeroUtility {
 
   private static ByteBuffer encodeIntegerArray(ByteBuffer buffer, Collection<Integer> data) {
     checkCollection(data, "integer array");
-    buffer = ensureCapacity(
-        buffer, ENCODE_HEADER_NUMERIC_ARRAY_BYTES + Integer.BYTES * data.size());
+    buffer = ensureCapacity(buffer, ENCODE_HEADER_NUMERIC_ARRAY_BYTES + Integer.BYTES * data.size());
     buffer.put((byte) ZeroType.INTEGER_ARRAY.getValue());
     buffer.putShort((short) data.size());
 
@@ -733,8 +731,7 @@ public final class ZeroUtility {
 
   private static ByteBuffer encodeDoubleArray(ByteBuffer buffer, Collection<Double> data) {
     checkCollection(data, "double array");
-    buffer = ensureCapacity(
-        buffer, ENCODE_HEADER_NUMERIC_ARRAY_BYTES + Double.BYTES * data.size());
+    buffer = ensureCapacity(buffer, ENCODE_HEADER_NUMERIC_ARRAY_BYTES + Double.BYTES * data.size());
     buffer.put((byte) ZeroType.DOUBLE_ARRAY.getValue());
     buffer.putShort((short) data.size());
 
