@@ -36,6 +36,9 @@ import java.util.Map;
 /**
  * This is an element object class holds data in a map. All message comes from other services
  * will be converted to this object. That helps normalize the way to communicate and be easy to use.
+ *
+ * <p>MessagePack does not retain an element type for an empty array. Typed array getters
+ * convert a decoded empty array to the requested empty Java array type.
  */
 public final class MsgPackMap extends HashMap<String, Object> implements DataCollection, Serializable {
 
@@ -164,7 +167,11 @@ public final class MsgPackMap extends HashMap<String, Object> implements DataCol
    * @return the value converted in <code>boolean[]</code> type fetched by its key in the map
    */
   public boolean[] getBooleanArray(String key) {
-    return (boolean[]) get(key);
+    Object value = get(key);
+    if (isEmptyArray(value)) {
+      return new boolean[0];
+    }
+    return (boolean[]) value;
   }
 
   /**
@@ -175,6 +182,9 @@ public final class MsgPackMap extends HashMap<String, Object> implements DataCol
    */
   public byte[] getByteArray(String key) {
     var value = get(key);
+    if (isEmptyArray(value)) {
+      return new byte[0];
+    }
     if (value instanceof byte[] bytes) {
       return bytes;
     }
@@ -196,6 +206,9 @@ public final class MsgPackMap extends HashMap<String, Object> implements DataCol
    */
   public short[] getShortArray(String key) {
     var value = get(key);
+    if (isEmptyArray(value)) {
+      return new short[0];
+    }
     if (value instanceof int[] integers) {
       var result = new short[integers.length];
       for (int i = 0; i < integers.length; i++) {
@@ -213,7 +226,11 @@ public final class MsgPackMap extends HashMap<String, Object> implements DataCol
    * @return the value converted in <code>integer[]</code> type fetched by its key in the map
    */
   public int[] getIntegerArray(String key) {
-    return (int[]) get(key);
+    Object value = get(key);
+    if (isEmptyArray(value)) {
+      return new int[0];
+    }
+    return (int[]) value;
   }
 
   /**
@@ -224,6 +241,9 @@ public final class MsgPackMap extends HashMap<String, Object> implements DataCol
    */
   public float[] getFloatArray(String key) {
     var value = get(key);
+    if (isEmptyArray(value)) {
+      return new float[0];
+    }
     if (value instanceof double[] doubles) {
       var result = new float[doubles.length];
       for (int i = 0; i < doubles.length; i++) {
@@ -242,6 +262,9 @@ public final class MsgPackMap extends HashMap<String, Object> implements DataCol
    */
   public long[] getLongArray(String key) {
     var value = get(key);
+    if (isEmptyArray(value)) {
+      return new long[0];
+    }
     if (value instanceof int[] integers) {
       var result = new long[integers.length];
       for (int i = 0; i < integers.length; i++) {
@@ -260,6 +283,9 @@ public final class MsgPackMap extends HashMap<String, Object> implements DataCol
    */
   public double[] getDoubleArray(String key) {
     var value = get(key);
+    if (isEmptyArray(value)) {
+      return new double[0];
+    }
     if (value instanceof float[] floats) {
       var result = new double[floats.length];
       for (int i = 0; i < floats.length; i++) {
@@ -277,7 +303,11 @@ public final class MsgPackMap extends HashMap<String, Object> implements DataCol
    * @return the value converted in {@code String[]} type fetched by its key in the map
    */
   public String[] getStringArray(String key) {
-    return (String[]) get(key);
+    Object value = get(key);
+    if (isEmptyArray(value)) {
+      return new String[0];
+    }
+    return (String[]) value;
   }
 
   /**
@@ -521,5 +551,9 @@ public final class MsgPackMap extends HashMap<String, Object> implements DataCol
   @Override
   public DataType getType() {
     return DataType.MSG_PACK;
+  }
+
+  private static boolean isEmptyArray(Object value) {
+    return value != null && value.getClass() == Object[].class && ((Object[]) value).length == 0;
   }
 }

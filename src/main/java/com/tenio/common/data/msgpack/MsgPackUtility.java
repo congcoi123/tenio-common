@@ -36,6 +36,7 @@ import org.msgpack.core.MessagePack;
 import org.msgpack.core.MessageUnpacker;
 import org.msgpack.value.ArrayValue;
 import org.msgpack.value.Value;
+import org.msgpack.value.ValueFactory;
 import org.msgpack.value.ValueType;
 
 /**
@@ -84,6 +85,8 @@ public final class MsgPackUtility {
 
 class MsgPackConverter {
 
+  private static final int VALUES_PER_MAP_ENTRY = 2;
+
   private static final int MAX_INPUT_BYTES = 16 * 1024 * 1024;
   private static final int MAX_COLLECTION_SIZE = 1_000_000;
   private static final int MAX_NESTING_DEPTH = 64;
@@ -119,8 +122,9 @@ class MsgPackConverter {
       checkCollectionSize(size);
       var msgPackMap = new MsgPackMap();
       for (int indexKey = 0; indexKey < size; indexKey++) {
-        String key = unpacker.unpackString();
-        msgPackMap.put(key, decodeValue(unpacker.unpackValue(), 1));
+        String key = unpackBoundedKey(unpacker, binaries.length);
+        msgPackMap.put(key,
+            decodeValue(unpackBoundedValue(unpacker, 1, binaries.length), 1));
       }
       if (unpacker.hasNext()) {
         throw new IllegalArgumentException("Trailing MessagePack values are not allowed");
@@ -128,6 +132,67 @@ class MsgPackConverter {
       return msgPackMap;
     } catch (IOException exception) {
       throw new MsgPackOperationException(exception);
+    }
+  }
+
+  private static String unpackBoundedKey(MessageUnpacker input, int inputBytes)
+    throws IOException {
+    int length = input.unpackRawStringHeader();
+    checkPayloadSize(length, inputBytes - input.getTotalReadBytes());
+    return ValueFactory.newString(input.readPayload(length), true).asString();
+  }
+
+  private static Value unpackBoundedValue(MessageUnpacker input, int depth, int inputBytes)
+      throws IOException {
+    checkDepth(depth);
+    switch (input.getNextFormat().getValueType()) {
+      case NIL:
+        input.unpackNil();
+        return ValueFactory.newNil();
+      case BOOLEAN:
+        return ValueFactory.newBoolean(input.unpackBoolean());
+      case INTEGER:
+        return ValueFactory.newInteger(input.unpackBigInteger());
+      case FLOAT:
+        return ValueFactory.newFloat(input.unpackDouble());
+      case STRING: {
+        int length = input.unpackRawStringHeader();
+        checkPayloadSize(length, inputBytes - input.getTotalReadBytes());
+        return ValueFactory.newString(input.readPayload(length), true);
+      }
+      case BINARY: {
+        int length = input.unpackBinaryHeader();
+        checkPayloadSize(length, inputBytes - input.getTotalReadBytes());
+        return ValueFactory.newBinary(input.readPayload(length), true);
+      }
+      case ARRAY: {
+        int size = input.unpackArrayHeader();
+        checkCollectionSize(size);
+        checkPayloadSize(size, inputBytes - input.getTotalReadBytes());
+        Value[] values = new Value[size];
+        for (int i = 0; i < size; i++) {
+          values[i] = unpackBoundedValue(input, depth + 1, inputBytes);
+        }
+        return ValueFactory.newArray(values, true);
+      }
+      case MAP: {
+        int size = input.unpackMapHeader();
+        checkCollectionSize(size);
+        checkPayloadSize((long) size * VALUES_PER_MAP_ENTRY, inputBytes - input.getTotalReadBytes());
+        Value[] values = new Value[size * VALUES_PER_MAP_ENTRY];
+        for (int i = 0; i < values.length; i++) {
+          values[i] = unpackBoundedValue(input, depth + 1, inputBytes);
+        }
+        return ValueFactory.newMap(values, true);
+      }
+      default:
+        throw new UnsupportedMsgPackDataTypeException();
+    }
+  }
+
+  private static void checkPayloadSize(long size, long remaining) {
+    if (size < 0 || size > remaining) {
+      throw new IllegalArgumentException("Truncated MessagePack payload");
     }
   }
 
@@ -200,8 +265,8 @@ class MsgPackConverter {
       case FLOAT -> value.asFloatValue().toDouble();
       case STRING -> value.asStringValue().asString();
       case BINARY -> value.asBinaryValue().asByteArray();
-      case ARRAY -> decodeArray(value.asArrayValue(), depth + 1);
-      case MAP -> decodeMap(value, depth + 1);
+      case ARRAY -> decodeArray(value.asArrayValue(), depth);
+      case MAP -> decodeMap(value, depth);
       case EXTENSION -> throw new UnsupportedMsgPackDataTypeException();
     };
   }
@@ -226,6 +291,7 @@ class MsgPackConverter {
     if (array.size() == 0) {
       return new Object[0];
     }
+    checkDepth(depth + 1);
     ValueType firstType = array.get(0).getValueType();
     boolean homogeneous = true;
     for (int i = 1; i < array.size(); i++) {
