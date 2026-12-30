@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -31,53 +31,53 @@ import java.util.Locale;
  */
 public final class OsUtility {
 
-  private OsUtility() {
-    throw new UnsupportedOperationException("This class does not support to create a new instance");
-  }
-
-  /**
-   * Detect the operating system from the os.name System property and cache the
-   * result.
-   *
-   * @return The operating system detected
-   */
-  public static OsType getOperatingSystemType() {
-    var osName = System.getProperty("os.name", "generic").toLowerCase(Locale.ENGLISH);
-    if ((osName.contains("mac")) || (osName.contains("darwin"))) {
-      return OsType.MAC;
-    } else if (osName.contains("win")) {
-      return OsType.WINDOWS;
-    } else if (osName.contains("nux")) {
-      return OsType.LINUX;
-    } else {
-      return OsType.OTHER;
+    private OsUtility() {
+        throw new UnsupportedOperationException("This class does not support to create a new instance");
     }
-  }
 
-  /**
-   * Types of Operating Systems.
-   */
-  public enum OsType {
     /**
-     * Windows OS.
+     * Detect the operating system from the current os.name system property.
+     * Reading the property on each call permits callers to override it explicitly.
+     *
+     * @return The operating system detected
      */
-    WINDOWS,
-    /**
-     * Mac OS.
-     */
-    MAC,
-    /**
-     * Unix type OS.
-     */
-    LINUX,
-    /**
-     * Unknown OS.
-     */
-    OTHER;
-
-    @Override
-    public String toString() {
-      return name();
+    public static OsType getOperatingSystemType() {
+        var osName = System.getProperty("os.name", "generic").toLowerCase(Locale.ENGLISH);
+        if ((osName.contains("mac")) || (osName.contains("darwin"))) {
+            return OsType.MAC;
+        } else if (osName.contains("win")) {
+            return OsType.WINDOWS;
+        } else if (osName.contains("nux")) {
+            return OsType.LINUX;
+        } else {
+            return OsType.OTHER;
+        }
     }
-  }
+
+    /**
+     * Types of Operating Systems.
+     */
+    public enum OsType {
+        /**
+         * Windows OS.
+         */
+        WINDOWS,
+        /**
+         * Mac OS.
+         */
+        MAC,
+        /**
+         * Unix type OS.
+         */
+        LINUX,
+        /**
+         * Unknown OS.
+         */
+        OTHER;
+
+        @Override
+        public String toString() {
+            return name();
+        }
+    }
 }

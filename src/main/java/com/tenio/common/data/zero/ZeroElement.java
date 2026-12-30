@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -35,28 +35,28 @@ import java.util.Collection;
  */
 public interface ZeroElement extends Serializable {
 
-  /**
-   * Retrieves the type of element.
-   *
-   * @return type of data in {@link ZeroType}
-   */
-  ZeroType getType();
+    /**
+     * Retrieves the type of element.
+     *
+     * @return type of data in {@link ZeroType}
+     */
+    ZeroType getType();
 
-  /**
-   * Retrieves the data of element.
-   *
-   * @return an instance in wrapper class of primitive or array types
-   * @see Boolean
-   * @see Byte
-   * @see Short
-   * @see Integer
-   * @see Long
-   * @see Float
-   * @see Double
-   * @see String
-   * @see Collection
-   * @see ZeroArray
-   * @see ZeroMap
-   */
-  Object getData();
+    /**
+     * Retrieves the data of element.
+     *
+     * @return an instance in wrapper class of primitive or array types
+     * @see Boolean
+     * @see Byte
+     * @see Short
+     * @see Integer
+     * @see Long
+     * @see Float
+     * @see Double
+     * @see String
+     * @see Collection
+     * @see ZeroArray
+     * @see ZeroMap
+     */
+    Object getData();
 }

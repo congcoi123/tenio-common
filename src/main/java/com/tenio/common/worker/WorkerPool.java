@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -25,6 +25,7 @@ THE SOFTWARE.
 package com.tenio.common.worker;
 
 import com.tenio.common.logger.SystemLogger;
+import java.util.Objects;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadFactory;
@@ -37,68 +38,69 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class WorkerPool extends SystemLogger {
 
-  private final ThreadPoolExecutor executor;
+    private final ThreadPoolExecutor executor;
 
-  /**
-   * Creates a new worker pool.
-   *
-   * @param name         the worker pool's name
-   * @param noOfThreads  number of provided threads
-   * @param maxNoOfTasks the maximum supported tasks
-   */
-  public WorkerPool(String name, int noOfThreads, int maxNoOfTasks) {
-    if (name == null || name.isBlank()) {
-      throw new IllegalArgumentException("Worker pool name must not be blank");
-    }
-    if (noOfThreads <= 0 || maxNoOfTasks <= 0) {
-      throw new IllegalArgumentException("Thread and task limits must be positive");
-    }
-    var threadIndex = new AtomicInteger();
-    ThreadFactory threadFactory = runnable -> {
-      var thread = new Thread(runnable, String.format("worker-%s-%d", name, threadIndex.getAndIncrement()));
-      thread.setDaemon(true);
-      thread.setUncaughtExceptionHandler((ignored, cause) -> error(cause));
-      return thread;
-    };
-    executor = new ThreadPoolExecutor(noOfThreads, noOfThreads, 0L,
-        TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(maxNoOfTasks), threadFactory,
-        new ThreadPoolExecutor.AbortPolicy());
+    /**
+     * Creates a new worker pool.
+     *
+     * @param name         the worker pool's name
+     * @param noOfThreads  number of provided threads
+     * @param maxNoOfTasks the maximum queued tasks, not including running workers
+     */
+    public WorkerPool(String name, int noOfThreads, int maxNoOfTasks) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Worker pool name must not be blank");
+        }
+        if (noOfThreads <= 0 || maxNoOfTasks <= 0) {
+            throw new IllegalArgumentException("Thread and task limits must be positive");
+        }
+        var threadIndex = new AtomicInteger();
+        ThreadFactory threadFactory = runnable -> {
+            var thread = new Thread(runnable, String.format("worker-%s-%d", name, threadIndex.getAndIncrement()));
+            thread.setDaemon(true);
+            thread.setUncaughtExceptionHandler((ignored, cause) -> error(cause));
+            return thread;
+        };
+        executor = new ThreadPoolExecutor(noOfThreads, noOfThreads, 0L,
+                TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(maxNoOfTasks), threadFactory,
+                new ThreadPoolExecutor.AbortPolicy());
 
-    if (isInfoEnabled()) {
-      info("CREATED NEW WORKERS",
-          buildgen("Number of threads: ", noOfThreads, ", Max number of tasks: ", maxNoOfTasks));
-    }
+        if (isInfoEnabled()) {
+            info("CREATED NEW WORKERS",
+                    buildgen("Number of threads: ", noOfThreads, ", Max number of tasks: ", maxNoOfTasks));
+        }
 
-    executor.prestartAllCoreThreads();
-  }
-
-  /**
-   * Executes a task.
-   *
-   * @param task      a runnable to do a particular job
-   * @param debugText a supported text using for debugging or logging
-   * @throws IllegalStateException when you try to execute an unstopped task
-   */
-  public void execute(Runnable task, String debugText) throws IllegalStateException {
-    if (executor.isShutdown()) {
-      throw new IllegalStateException("WorkersPool is stopped");
+        executor.prestartAllCoreThreads();
     }
 
-    if (isTraceEnabled()) {
-      trace("EXECUTED A TASK", debugText);
+    /**
+     * Executes a task.
+     *
+     * @param task      a runnable to do a particular job
+     * @param debugText a supported text using for debugging or logging
+     * @throws IllegalStateException when the pool is already stopped
+     * @throws RejectedExecutionException when the queue is full or shutdown races admission
+     */
+    public void execute(Runnable task, String debugText) throws IllegalStateException {
+        if (executor.isShutdown()) {
+            throw new IllegalStateException("WorkersPool is stopped");
+        }
+
+        if (isTraceEnabled()) {
+            trace("EXECUTED A TASK", debugText);
+        }
+
+        try {
+            executor.execute(Objects.requireNonNull(task, "task"));
+        } catch (RejectedExecutionException exception) {
+            throw new RejectedExecutionException("Worker queue is full or stopped", exception);
+        }
     }
 
-    try {
-      executor.execute(java.util.Objects.requireNonNull(task, "task"));
-    } catch (RejectedExecutionException exception) {
-      throw new RejectedExecutionException("Worker queue is full or stopped", exception);
+    /**
+     * Interrupt running tasks and discard queued tasks without waiting for termination.
+     */
+    public void stop() {
+        executor.shutdownNow();
     }
-  }
-
-  /**
-   * Stop a task.
-   */
-  public void stop() {
-    executor.shutdownNow();
-  }
 }

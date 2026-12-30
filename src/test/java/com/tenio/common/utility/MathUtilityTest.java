@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -34,100 +34,125 @@ import java.lang.reflect.Modifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+/** Checks numeric comparisons, random sampling, deterministic seeding and range boundaries. */
 @DisplayName("Unit Test Cases For Math Utility")
 class MathUtilityTest {
 
-  @Test
-  @DisplayName("Throw an exception when the class's instance is attempted creating")
-  void createNewInstanceShouldThrowException() throws NoSuchMethodException {
-    var constructor = MathUtility.class.getDeclaredConstructor();
-    assertTrue(Modifier.isPrivate(constructor.getModifiers()));
-    assertThrows(InvocationTargetException.class, () -> {
-      constructor.setAccessible(true);
-      constructor.newInstance();
-    });
-  }
+    @Test
+    @DisplayName("Throw an exception when the class's instance is attempted creating")
+    void createNewInstanceShouldThrowException() throws NoSuchMethodException {
+        var constructor = MathUtility.class.getDeclaredConstructor();
+        assertTrue(Modifier.isPrivate(constructor.getModifiers()));
+        assertThrows(InvocationTargetException.class, () -> {
+            constructor.setAccessible(true);
+            constructor.newInstance();
+        });
+    }
 
-  @Test
-  void testIsNaN() {
-    assertTrue(MathUtility.isNaN(null));
-    assertFalse(MathUtility.isNaN(10));
-  }
+    @Test
+    void testIsNaN() {
+        assertTrue(MathUtility.isNaN(null));
+        assertFalse(MathUtility.isNaN(10));
+    }
 
-  @Test
-  void testDegreeToRadian() {
-    assertEquals(0.17453294f, MathUtility.degreeToRadian(10.0f));
-  }
+    @Test
+    void testDegreeToRadian() {
+        assertEquals(0.17453294f, MathUtility.degreeToRadian(10.0f));
+    }
 
-  @Test
-  void testIsEqual() {
-    assertTrue(MathUtility.isEqual(10.0f, 10.0f));
-    assertFalse(MathUtility.isEqual(0.0f, 10.0f));
-  }
+    @Test
+    void testIsEqual() {
+        assertTrue(MathUtility.isEqual(10.0f, 10.0f));
+        assertFalse(MathUtility.isEqual(0.0f, 10.0f));
+    }
 
-  @Test
-  void testMaxOf() {
-    assertEquals(20, MathUtility.maxOf(10, 20));
-    assertEquals(20, MathUtility.maxOf(20, 10));
-  }
+    @Test
+    void testMaxOf() {
+        assertEquals(20, MathUtility.maxOf(10, 20));
+        assertEquals(20, MathUtility.maxOf(20, 10));
+    }
 
-  @Test
-  void testMinOf() {
-    assertEquals(10, MathUtility.minOf(10, 20));
-    assertEquals(10, MathUtility.minOf(20, 10));
-  }
+    @Test
+    void testMinOf() {
+        assertEquals(10, MathUtility.minOf(10, 20));
+        assertEquals(10, MathUtility.minOf(20, 10));
+    }
 
-  @Test
-  void testSetSeed() {
-    MathUtility.setSeed(123456L);
-    // no exception expected
-  }
+    @Test
+    void testSetSeed() {
+        MathUtility.setSeed(123456L);
+        // no exception expected
+    }
 
-  @Test
-  void testRandInt() {
-    int val = MathUtility.randInt(1, 10);
-    assertTrue(val >= 1 && val <= 10);
-    assertEquals(1, MathUtility.randInt(1, 11) >= 1 ? 1 : 0); // just to hit line
-    assertEquals(5, MathUtility.randInt(5, 5));
-  }
+    @Test
+    void testRandInt() {
+        int val = MathUtility.randInt(1, 10);
+        assertTrue(val >= 1 && val <= 10);
+        assertEquals(1, MathUtility.randInt(1, 11) >= 1 ? 1 : 0); // just to hit line
+        assertEquals(5, MathUtility.randInt(5, 5));
+    }
 
-  @Test
-  void testRandFloat() {
-    float val = MathUtility.randFloat();
-    assertTrue(val >= 0.0f && val <= 1.0f);
-  }
+    @Test
+    void testRandFloat() {
+        float val = MathUtility.randFloat();
+        assertTrue(val >= 0.0f && val <= 1.0f);
+    }
 
-  @Test
-  void testRandInRange() {
-    float val = MathUtility.randInRange(10.0f, 20.0f);
-    assertTrue(val >= 10.0f && val <= 20.0f);
-    assertEquals(10.0f, MathUtility.randInRange(10.0f, 10.0f));
-  }
+    @Test
+    void testRandInRange() {
+        float val = MathUtility.randInRange(10.0f, 20.0f);
+        assertTrue(val >= 10.0f && val <= 20.0f);
+        assertEquals(10.0f, MathUtility.randInRange(10.0f, 10.0f));
+    }
 
-  @Test
-  void testRandBool() {
-    // just ensure it runs
-    MathUtility.randBool();
-  }
+    @Test
+    void testRandBool() {
+        // just ensure it runs
+        MathUtility.randBool();
+    }
 
-  @Test
-  void testRandomClamped() {
-    float val = MathUtility.randomClamped();
-    assertTrue(val >= -1.0f && val <= 1.0f);
-  }
+    @Test
+    void testRandomClamped() {
+        float val = MathUtility.randomClamped();
+        assertTrue(val >= -1.0f && val <= 1.0f);
+    }
 
-  @Test
-  void testRandGaussian() {
-    MathUtility.randGaussian();
-    MathUtility.randGaussian(0, 1);
-    // test USE_LAST branch
-    MathUtility.randGaussian();
-  }
+    @Test
+    void testRandGaussian() {
+        MathUtility.randGaussian();
+        MathUtility.randGaussian(0, 1);
+        // test USE_LAST branch
+        MathUtility.randGaussian();
+    }
 
-  @Test
-  void testClamp() {
-    assertEquals(10, MathUtility.clamp(5, 10, 20));
-    assertEquals(20, MathUtility.clamp(25, 10, 20));
-    assertEquals(15, MathUtility.clamp(15, 10, 20));
-  }
+    @Test
+    void testClamp() {
+        assertEquals(10, MathUtility.clamp(5, 10, 20));
+        assertEquals(20, MathUtility.clamp(25, 10, 20));
+        assertEquals(15, MathUtility.clamp(15, 10, 20));
+    }
+
+    @Test
+    void seededIntegerFloatAndGaussianSequenceRepeats() {
+        MathUtility.setSeed(2027);
+        int integer = MathUtility.randInt(Integer.MIN_VALUE, Integer.MAX_VALUE);
+        float floating = MathUtility.randFloat();
+        final float gaussian = MathUtility.randGaussian();
+        MathUtility.setSeed(2027);
+        assertEquals(integer, MathUtility.randInt(Integer.MIN_VALUE, Integer.MAX_VALUE));
+        assertEquals(floating, MathUtility.randFloat());
+        assertEquals(gaussian, MathUtility.randGaussian());
+        assertThrows(IllegalArgumentException.class, () -> MathUtility.randInt(3, 2));
+    }
+
+    @Test
+    void clampsLongsWithoutLosingPrecision() {
+        long minimum = Long.MAX_VALUE - 2;
+        long maximum = Long.MAX_VALUE - 1;
+        assertEquals(maximum, MathUtility.clamp(Long.MAX_VALUE, minimum, maximum));
+        assertEquals(minimum, MathUtility.clamp(Long.MIN_VALUE, minimum, maximum));
+        assertEquals(-Float.MAX_VALUE, MathUtility.MIN_FLOAT);
+        assertEquals(Math.ulp(1.0f), MathUtility.EPSILON_FLOAT);
+        assertTrue(MathUtility.isEqual(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY));
+    }
 }

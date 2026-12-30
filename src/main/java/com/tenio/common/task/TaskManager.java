@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -35,31 +35,31 @@ import java.util.concurrent.ScheduledFuture;
  */
 public interface TaskManager {
 
-  /**
-   * Creates a new task.
-   *
-   * @param id   the unique {@link String} id for management
-   * @param task the running task, see {@link Task}
-   */
-  void create(String id, Task task);
+    /**
+     * Creates a new task.
+     *
+     * @param id   the unique {@link String} id for management
+     * @param task the running task, see {@link Task}
+     */
+    void create(String id, Task task);
 
-  /**
-   * Kills or stops a running task.
-   *
-   * @param id the unique {@link String} id
-   */
-  void kill(String id);
+    /**
+     * Kills or stops a running task.
+     *
+     * @param id the unique {@link String} id
+     */
+    void kill(String id);
 
-  /**
-   * Kills or stops all running tasks.
-   */
-  void clear();
+    /**
+     * Kills or stops all registered tasks, attempting every shutdown even if one fails.
+     */
+    void clear();
 
-  /**
-   * Retrieves the remaining time of one task.
-   *
-   * @param id the unique {@link String} value for retrieving the desired task
-   * @return the left time
-   */
-  int getRemainTime(String id);
+    /**
+     * Retrieves the remaining time of one task.
+     *
+     * @param id the unique {@link String} value for retrieving the desired task
+     * @return remaining whole seconds, clamped to int range, or -1 if absent or complete
+     */
+    int getRemainTime(String id);
 }

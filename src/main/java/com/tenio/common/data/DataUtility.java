@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -37,48 +37,48 @@ import com.tenio.common.data.zero.utility.ZeroUtility;
  */
 public final class DataUtility {
 
-  private DataUtility() {
-    throw new UnsupportedOperationException("This class does not support creating a new instance");
-  }
+    private DataUtility() {
+        throw new UnsupportedOperationException("This class does not support creating a new instance");
+    }
 
-  /**
-   * Creates a new instance of {@link ZeroArray} class.
-   *
-   * @return new instance of zero array
-   */
-  public static ZeroArray newZeroArray() {
-    return new ZeroArrayImpl();
-  }
+    /**
+     * Creates a new instance of {@link ZeroArray} class.
+     *
+     * @return new instance of zero array
+     */
+    public static ZeroArray newZeroArray() {
+        return new ZeroArrayImpl();
+    }
 
-  /**
-   * Creates a new instance of {@link ZeroMap} class.
-   *
-   * @return new instance of zero map
-   */
-  public static ZeroMap newZeroMap() {
-    return new ZeroMapImpl();
-  }
+    /**
+     * Creates a new instance of {@link ZeroMap} class.
+     *
+     * @return new instance of zero map
+     */
+    public static ZeroMap newZeroMap() {
+        return new ZeroMapImpl();
+    }
 
-  /**
-   * Creates a new instance of {@link MsgPackMap} class.
-   *
-   * @return new instance of msgpck map
-   */
-  public static MsgPackMap newMsgMap() {
-    return MsgPackMap.newInstance();
-  }
+    /**
+     * Creates a new instance of {@link MsgPackMap} class.
+     *
+     * @return new instance of msgpck map
+     */
+    public static MsgPackMap newMsgMap() {
+        return MsgPackMap.newInstance();
+    }
 
-  /**
-   * Deserializes a stream of bytes to a zero collection.
-   *
-   * @param type     the serialization tool is using which is declared by {@link DataType}
-   * @param binaries the stream of bytes
-   * @return a new collection instance
-   */
-  public static DataCollection binariesToCollection(DataType type, byte[] binaries) {
-    return switch (type) {
-      case ZERO -> ZeroUtility.binariesToCollection(binaries);
-      case MSG_PACK -> MsgPackUtility.deserialize(binaries);
-    };
-  }
+    /**
+     * Deserializes a stream of bytes to a zero collection.
+     *
+     * @param type     the serialization tool is using which is declared by {@link DataType}
+     * @param binaries the stream of bytes
+     * @return a new collection instance
+     */
+    public static DataCollection binariesToCollection(DataType type, byte[] binaries) {
+        return switch (type) {
+            case ZERO -> ZeroUtility.binariesToCollection(binaries);
+            case MSG_PACK -> MsgPackUtility.deserialize(binaries);
+        };
+    }
 }

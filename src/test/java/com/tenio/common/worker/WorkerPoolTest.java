@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -33,35 +33,36 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+/** Checks bounded worker execution, rejection and shutdown. */
 @DisplayName("Unit Test Cases For Worker Pool Runnable Utility")
 class WorkerPoolTest {
 
-  @Test
-  @DisplayName("Creating a new instance should work")
-  void testConstructor() {
-    new WorkerPool("Name", 1, 3);
-  }
-
-  @Test
-  @DisplayName("Executing a runnable worker delivers expected results")
-  void testExecute() throws IllegalStateException {
-    var workerPool = new WorkerPool("Name", 1, 3);
-    workerPool.execute(mock(Runnable.class), "Test Runnable Worker");
-    workerPool.stop();
-    Assertions.assertThrows(IllegalStateException.class,
-        () -> workerPool.execute(mock(Runnable.class), "Test Runnable Worker"));
-  }
-
-  @Test
-  @DisplayName("Execute with TRACE logging enabled covers the trace branch")
-  void testExecuteWithTraceLogging() {
-    Configurator.setAllLevels(LogManager.ROOT_LOGGER_NAME, Level.TRACE);
-    try {
-      var workerPool = new WorkerPool("TraceName", 1, 3);
-      workerPool.execute(mock(Runnable.class), "Trace Test Task");
-      workerPool.stop();
-    } finally {
-      Configurator.setAllLevels(LogManager.ROOT_LOGGER_NAME, Level.OFF);
+    @Test
+    @DisplayName("Creating a new instance should work")
+    void testConstructor() {
+        new WorkerPool("Name", 1, 3);
     }
-  }
+
+    @Test
+    @DisplayName("Executing a runnable worker delivers expected results")
+    void testExecute() throws IllegalStateException {
+        var workerPool = new WorkerPool("Name", 1, 3);
+        workerPool.execute(mock(Runnable.class), "Test Runnable Worker");
+        workerPool.stop();
+        Assertions.assertThrows(IllegalStateException.class,
+                () -> workerPool.execute(mock(Runnable.class), "Test Runnable Worker"));
+    }
+
+    @Test
+    @DisplayName("Execute with TRACE logging enabled covers the trace branch")
+    void testExecuteWithTraceLogging() {
+        Configurator.setAllLevels(LogManager.ROOT_LOGGER_NAME, Level.TRACE);
+        try {
+            var workerPool = new WorkerPool("TraceName", 1, 3);
+            workerPool.execute(mock(Runnable.class), "Trace Test Task");
+            workerPool.stop();
+        } finally {
+            Configurator.setAllLevels(LogManager.ROOT_LOGGER_NAME, Level.OFF);
+        }
+    }
 }

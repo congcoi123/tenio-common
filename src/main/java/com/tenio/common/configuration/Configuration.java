@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -31,72 +31,73 @@ package com.tenio.common.configuration;
  */
 public interface Configuration {
 
-  /**
-   * Load the configuration by configured files.
-   *
-   * @param file the configuration file
-   * @throws Exception something went wrong on parsing the configuration file
-   */
-  void load(String file) throws Exception;
+    /**
+     * Load the configuration by configured files.
+     *
+     * @param file the configuration file
+     * @throws Exception something went wrong on parsing the configuration file
+     */
+    void load(String file) throws Exception;
 
-  /**
-   * Retrieves the value by key.
-   *
-   * @param key the configuration's key
-   * @return the value in {@link Boolean}
-   */
-  boolean getBoolean(ConfigurationType key);
+    /**
+     * Retrieves the value by key.
+     *
+     * @param key the configuration's key
+     * @return the value in {@link Boolean}
+     */
+    boolean getBoolean(ConfigurationType key);
 
-  /**
-   * Retrieves the value by key.
-   *
-   * @param key the configuration's key
-   * @return the value in {@link Integer}
-   */
-  int getInt(ConfigurationType key);
+    /**
+     * Retrieves the value by key.
+     *
+     * @param key the configuration's key
+     * @return the value in {@link Integer}
+     */
+    int getInt(ConfigurationType key);
 
-  /**
-   * Retrieves the value by key.
-   *
-   * @param key the configuration's key
-   * @return the value in {@link Float}
-   */
-  float getFloat(ConfigurationType key);
+    /**
+     * Retrieves the value by key.
+     *
+     * @param key the configuration's key
+     * @return the value in {@link Float}
+     */
+    float getFloat(ConfigurationType key);
 
-  /**
-   * Retrieves the value by key.
-   *
-   * @param key the configuration's key
-   * @return the value in {@link String}
-   */
-  String getString(ConfigurationType key);
+    /**
+     * Retrieves the value by key.
+     *
+     * @param key the configuration's key
+     * @return the value in {@link String}
+     */
+    String getString(ConfigurationType key);
 
-  /**
-   * Retrieves the value by key.
-   *
-   * @param key the configuration's key
-   * @return the value in {@link Object}
-   */
-  Object get(ConfigurationType key);
+    /**
+     * Retrieves the value by key.
+     *
+     * @param key the configuration's key
+     * @return the value in {@link Object}
+     */
+    Object get(ConfigurationType key);
 
-  /**
-   * Determines if this configuration is existed or defined. If you want some configuration value
-   * to be treated as an <code>undefined</code> status, let its value <code>-1</code>.
-   *
-   * @param key The desired configuration's key
-   * @return <code>true</code> if the configuration is defined, otherwise return <code>false</code>
-   */
-  boolean isDefined(ConfigurationType key);
+    /**
+     * Determines if this configuration is existed or defined. If you want some configuration value
+     * to be treated as undefined, supply a missing/null value or the string <code>-1</code>.
+     * Other non-null object settings are defined.
+     *
+     * @param key The desired configuration's key
+     * @return <code>true</code> if the configuration is defined, otherwise return <code>false</code>
+     */
+    boolean isDefined(ConfigurationType key);
 
-  /**
-   * Retrieves readable text.
-   *
-   * @return configuration information as human-readable data
-   */
-  String toString();
+    /**
+     * Retrieves readable text.
+     *
+     * @return configuration information as human-readable data
+     */
+    String toString();
 
-  /**
-   * Remove all configurations.
-   */
-  void clear();
+    /**
+     * Remove all configurations.
+     */
+    void clear();
 }

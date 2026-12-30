@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -31,16 +31,17 @@ import com.tenio.common.data.zero.utility.ZeroUtility;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+/** Checks a Zero element type and its associated value. */
 @DisplayName("Unit Test Cases For Zero Data")
 class ZeroElementTest {
 
-  @Test
-  @DisplayName("Creating a new instance should work")
-  void createNewInstanceShouldWork() {
-    var zeroElement = ZeroUtility.newZeroElement(ZeroType.NULL,
-        "Element");
-    assertEquals(ZeroType.NULL, zeroElement.getType());
-    assertEquals("Element", zeroElement.getData());
-    assertEquals("ZeroElement{type=NULL, data=Element}", zeroElement.toString());
-  }
+    @Test
+    @DisplayName("Creating a new instance should work")
+    void createNewInstanceShouldWork() {
+        var zeroElement = ZeroUtility.newZeroElement(ZeroType.NULL,
+                "Element");
+        assertEquals(ZeroType.NULL, zeroElement.getType());
+        assertEquals("Element", zeroElement.getData());
+        assertEquals("ZeroElement{type=NULL, data=Element}", zeroElement.toString());
+    }
 }

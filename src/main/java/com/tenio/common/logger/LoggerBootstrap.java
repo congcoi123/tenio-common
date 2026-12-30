@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -24,9 +24,8 @@ THE SOFTWARE.
 
 package com.tenio.common.logger;
 
-import org.apache.logging.log4j.core.config.Configurator;
-
 import java.net.URL;
+import org.apache.logging.log4j.core.config.Configurator;
 
 /**
  * Logger Bootstrapper.
@@ -34,6 +33,10 @@ import java.net.URL;
  * @since 0.6.10
  */
 public final class LoggerBootstrap {
+
+    private LoggerBootstrap() {
+        throw new UnsupportedOperationException("This class cannot be instantiated");
+    }
 
     /**
      * Initializes configuration for Log4j2.
@@ -45,7 +48,7 @@ public final class LoggerBootstrap {
     public static void initialize(String fwLog4j2File, String userLog4j2File) {
         // 1. Respect system property (highest priority)
         if (System.getProperty("log4j.configurationFile") != null) {
-            System.out.println("[LOG4J2] Using user configuration: " + userLog4j2File);
+            System.out.println("[LOG4J2] Using explicit system-property configuration");
             return;
         }
 

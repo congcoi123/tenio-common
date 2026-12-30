@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -26,24 +26,25 @@ package com.tenio.common.configuration;
 
 import java.util.Map;
 
+/** Test configuration containing string settings and a custom object. */
 class DefaultConfiguration extends CommonConfiguration {
 
-  public final DummyObject dummyObject = new DummyObject();
+    public final DummyObject dummyObject = new DummyObject();
 
-  @Override
-  protected void extend(Map<String, String> extProperties) {
-    // do nothing
-  }
+    @Override
+    protected void extend(Map<String, String> extProperties) {
+        // do nothing
+    }
 
-  @Override
-  public void load(String file) {
-    // import data
-    push(DefaultConfigurationType.BOOLEAN, "true");
-    push(DefaultConfigurationType.FLOAT, "100F");
-    push(DefaultConfigurationType.INTEGER, "99");
-    push(DefaultConfigurationType.STRING, "test");
-    push(DefaultConfigurationType.STRING, "test overridden");
-    push(DefaultConfigurationType.NOT_DEFINED, "-1");
-    push(DefaultConfigurationType.OBJECT, dummyObject);
-  }
+    @Override
+    public void load(String file) {
+        // import data
+        push(DefaultConfigurationType.BOOLEAN, "true");
+        push(DefaultConfigurationType.FLOAT, "100F");
+        push(DefaultConfigurationType.INTEGER, "99");
+        push(DefaultConfigurationType.STRING, "test");
+        push(DefaultConfigurationType.STRING, "test overridden");
+        push(DefaultConfigurationType.NOT_DEFINED, "-1");
+        push(DefaultConfigurationType.OBJECT, dummyObject);
+    }
 }

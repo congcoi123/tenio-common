@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -29,69 +29,80 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.config.Configurator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+/** Checks cooperative worker startup, exception handling and interruption. */
 @DisplayName("Unit Test Cases For Worker Pool Runnable Utility")
 class WorkerPoolRunnableTest {
 
-  @Test
-  void testConstructor() {
-    assertFalse(
-        (new WorkerPoolRunnable("Name", 1, new ArrayBlockingQueue<>(3))).isStopped());
-  }
+    /** Time allowed for a queued fixture action to complete. */
+    private static final int WAIT_SECONDS = 5;
+    /** Time allowed for the interrupted worker to exit, in milliseconds. */
+    private static final int JOIN_MILLIS = 5000;
 
-  @Test
-  void testRunAndStop() throws InterruptedException {
-    BlockingQueue<Runnable> taskQueue = new ArrayBlockingQueue<>(3);
-    WorkerPoolRunnable worker = new WorkerPoolRunnable("Test", 1, taskQueue);
-    Thread thread = new Thread(worker);
-    thread.start();
-
-    assertFalse(worker.isStopped());
-    
-    // Test normal execution
-    boolean[] executed = {false};
-    taskQueue.put(() -> executed[0] = true);
-    Thread.sleep(100);
-    assertTrue(executed[0]);
-
-    // Test exception handling in run loop
-    taskQueue.put(() -> {
-        throw new RuntimeException("Test Exception");
-    });
-    Thread.sleep(100);
-    // Thread should still be alive
-    assertTrue(thread.isAlive());
-
-    worker.doStop();
-    assertTrue(worker.isStopped());
-    thread.join(1000);
-    assertFalse(thread.isAlive());
-  }
-
-  @Test
-  void testExceptionHandlingWithErrorLogging() throws InterruptedException {
-    Configurator.setAllLevels(LogManager.ROOT_LOGGER_NAME, Level.ERROR);
-    try {
-      BlockingQueue<Runnable> taskQueue = new ArrayBlockingQueue<>(3);
-      WorkerPoolRunnable worker = new WorkerPoolRunnable("ErrTest", 0, taskQueue);
-      Thread thread = new Thread(worker);
-      thread.start();
-
-      taskQueue.put(() -> {
-        throw new RuntimeException("Logging Test Exception");
-      });
-      Thread.sleep(100);
-      assertTrue(thread.isAlive());
-
-      worker.doStop();
-      thread.join(500);
-    } finally {
-      Configurator.setAllLevels(LogManager.ROOT_LOGGER_NAME, Level.OFF);
+    @Test
+    void testConstructor() {
+        assertFalse(
+                (new WorkerPoolRunnable("Name", 1, new ArrayBlockingQueue<>(3))).isStopped());
     }
-  }
+
+    @Test
+    void testRunAndStop() throws InterruptedException {
+        BlockingQueue<Runnable> taskQueue = new ArrayBlockingQueue<>(3);
+        WorkerPoolRunnable worker = new WorkerPoolRunnable("Test", 1, taskQueue);
+        Thread thread = new Thread(worker);
+        thread.start();
+
+        assertFalse(worker.isStopped());
+
+        // Test normal execution
+        var executed = new CountDownLatch(1);
+        taskQueue.put(executed::countDown);
+        assertTrue(executed.await(WAIT_SECONDS, TimeUnit.SECONDS));
+
+        // Test exception handling in run loop
+        taskQueue.put(() -> {
+            throw new RuntimeException("Test Exception");
+        });
+        var continued = new CountDownLatch(1);
+        taskQueue.put(continued::countDown);
+        assertTrue(continued.await(WAIT_SECONDS, TimeUnit.SECONDS));
+        // Thread should still be alive
+        assertTrue(thread.isAlive());
+
+        worker.doStop();
+        assertTrue(worker.isStopped());
+        thread.join(JOIN_MILLIS);
+        assertFalse(thread.isAlive());
+    }
+
+    @Test
+    void testExceptionHandlingWithErrorLogging() throws InterruptedException {
+        Configurator.setAllLevels(LogManager.ROOT_LOGGER_NAME, Level.ERROR);
+        try {
+            BlockingQueue<Runnable> taskQueue = new ArrayBlockingQueue<>(3);
+            WorkerPoolRunnable worker = new WorkerPoolRunnable("ErrTest", 0, taskQueue);
+            Thread thread = new Thread(worker);
+            thread.start();
+
+            taskQueue.put(() -> {
+                throw new RuntimeException("Logging Test Exception");
+            });
+            var continued = new CountDownLatch(1);
+            taskQueue.put(continued::countDown);
+            assertTrue(continued.await(WAIT_SECONDS, TimeUnit.SECONDS));
+            assertTrue(thread.isAlive());
+
+            worker.doStop();
+            thread.join(JOIN_MILLIS);
+        } finally {
+            Configurator.setAllLevels(LogManager.ROOT_LOGGER_NAME, Level.OFF);
+        }
+    }
 }

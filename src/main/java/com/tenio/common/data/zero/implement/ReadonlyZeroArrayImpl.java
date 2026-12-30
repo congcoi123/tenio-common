@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -30,7 +30,6 @@ import com.tenio.common.data.zero.ZeroArray;
 import com.tenio.common.data.zero.ZeroElement;
 import com.tenio.common.data.zero.ZeroMap;
 import com.tenio.common.data.zero.utility.ZeroUtility;
-
 import java.io.Serial;
 import java.util.Collection;
 import java.util.List;
@@ -44,14 +43,16 @@ final class ReadonlyZeroArrayImpl implements ReadonlyZeroArray {
     private static final long serialVersionUID = 1877260152631113355L;
 
     private final ZeroArray snapshot;
+    private final byte[] encoded;
 
     ReadonlyZeroArrayImpl(ZeroArray source) {
-        snapshot = ZeroUtility.binariesToArray(source.toBinaries());
+        encoded = source.toBinaries().clone();
+        snapshot = ZeroUtility.binariesToArray(encoded);
     }
 
     @Override
     public byte[] toBinaries() {
-        return snapshot.toBinaries();
+        return encoded == null ? snapshot.toBinaries() : encoded.clone();
     }
 
     @Override
@@ -186,11 +187,11 @@ final class ReadonlyZeroArrayImpl implements ReadonlyZeroArray {
     }
 
     private static ZeroMap copy(ZeroMap value) {
-        return value == null ? null : ZeroUtility.binariesToMap(value.toBinaries());
+        return ZeroSnapshotCopy.map(value);
     }
 
     private static ZeroArray copy(ZeroArray value) {
-        return value == null ? null : ZeroUtility.binariesToArray(value.toBinaries());
+        return ZeroSnapshotCopy.array(value);
     }
 
     private static Object copyData(ZeroElement element) {

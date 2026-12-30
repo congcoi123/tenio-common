@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -32,29 +32,30 @@ import java.lang.reflect.Modifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+/** Verifies epoch-millisecond and epoch-second conversion helpers. */
 @DisplayName("Unit Test Cases For Time Utility")
 class TimeUtilityTest {
 
-  @Test
-  @DisplayName("Throw an exception when the class's instance is attempted creating")
-  void createNewInstanceShouldThrowException() throws NoSuchMethodException {
-    var constructor = TimeUtility.class.getDeclaredConstructor();
-    assertTrue(Modifier.isPrivate(constructor.getModifiers()));
-    assertThrows(InvocationTargetException.class, () -> {
-      constructor.setAccessible(true);
-      constructor.newInstance();
-    });
-  }
+    @Test
+    @DisplayName("Throw an exception when the class's instance is attempted creating")
+    void createNewInstanceShouldThrowException() throws NoSuchMethodException {
+        var constructor = TimeUtility.class.getDeclaredConstructor();
+        assertTrue(Modifier.isPrivate(constructor.getModifiers()));
+        assertThrows(InvocationTargetException.class, () -> {
+            constructor.setAccessible(true);
+            constructor.newInstance();
+        });
+    }
 
-  @Test
-  @DisplayName("currentTimeSeconds should return a positive value")
-  void currentTimeSecondsShouldReturnPositiveValue() {
-    assertTrue(TimeUtility.currentTimeSeconds() > 0);
-  }
+    @Test
+    @DisplayName("currentTimeSeconds should return a positive value")
+    void currentTimeSecondsShouldReturnPositiveValue() {
+        assertTrue(TimeUtility.currentTimeSeconds() > 0);
+    }
 
-  @Test
-  @DisplayName("currentTimeMillis should return a positive value")
-  void currentTimeMillisShouldReturnPositiveValue() {
-    assertTrue(TimeUtility.currentTimeMillis() > 0);
-  }
+    @Test
+    @DisplayName("currentTimeMillis should return a positive value")
+    void currentTimeMillisShouldReturnPositiveValue() {
+        assertTrue(TimeUtility.currentTimeMillis() > 0);
+    }
 }

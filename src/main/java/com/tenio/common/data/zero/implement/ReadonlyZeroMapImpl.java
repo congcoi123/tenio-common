@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -32,7 +32,6 @@ import com.tenio.common.data.zero.ZeroElement;
 import com.tenio.common.data.zero.ZeroMap;
 import com.tenio.common.data.zero.ZeroType;
 import com.tenio.common.data.zero.utility.ZeroUtility;
-
 import java.io.Serial;
 import java.util.Collection;
 import java.util.List;
@@ -47,14 +46,18 @@ final class ReadonlyZeroMapImpl implements ReadonlyZeroMap {
     private static final long serialVersionUID = 5141848902265335853L;
 
     private final ZeroMap snapshot;
+    private final byte[] encoded;
+    private final Set<String> keys;
 
     ReadonlyZeroMapImpl(ZeroMap source) {
-        snapshot = ZeroUtility.binariesToMap(source.toBinaries());
+        encoded = source.toBinaries().clone();
+        snapshot = ZeroUtility.binariesToMap(encoded);
+        keys = snapshot.getReadonlyKeys();
     }
 
     @Override
     public byte[] toBinaries() {
-        return snapshot.toBinaries();
+        return encoded == null ? snapshot.toBinaries() : encoded.clone();
     }
 
     @Override
@@ -79,12 +82,12 @@ final class ReadonlyZeroMapImpl implements ReadonlyZeroMap {
 
     @Override
     public Set<String> getKeys() {
-        return snapshot.getReadonlyKeys();
+        return keys == null ? snapshot.getReadonlyKeys() : keys;
     }
 
     @Override
     public Set<String> getReadonlyKeys() {
-        return snapshot.getReadonlyKeys();
+        return keys == null ? snapshot.getReadonlyKeys() : keys;
     }
 
     @Override
@@ -202,11 +205,11 @@ final class ReadonlyZeroMapImpl implements ReadonlyZeroMap {
     }
 
     private static ZeroMap copy(ZeroMap value) {
-        return value == null ? null : ZeroUtility.binariesToMap(value.toBinaries());
+        return ZeroSnapshotCopy.map(value);
     }
 
     private static ZeroArray copy(ZeroArray value) {
-        return value == null ? null : ZeroUtility.binariesToArray(value.toBinaries());
+        return ZeroSnapshotCopy.array(value);
     }
 
     private static Object copyData(ZeroType type, Object value) {

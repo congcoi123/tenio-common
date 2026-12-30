@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## Unreleased
+
+- Harden Zero and MessagePack validation, signed numeric conversions and encoded-size checks while preserving wire framing.
+- Correct exact package discovery, task shutdown, deterministic random helpers, worker interruption and logging builder ownership.
+- Bound generic snapshot copying and idle pooled capacity; cache immutable-owned Zero wire bytes and avoid repeated nested wire conversion.
+- Align source documentation, constants, license and build/verification checks; add measured headless benchmark catalogues.
+
+
 ## 0.0.1 2021-10-10 Feature release
 **Initial release**
 - Supported simple dependency injection mechanism  

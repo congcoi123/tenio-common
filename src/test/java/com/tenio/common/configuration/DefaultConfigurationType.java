@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -27,40 +27,41 @@ package com.tenio.common.configuration;
 import java.util.HashMap;
 import java.util.Map;
 
+/** Configuration keys used by the typed-access and duplicate-loading fixtures. */
 enum DefaultConfigurationType implements ConfigurationType {
-  BOOLEAN("BOOLEAN"),
-  INTEGER("INTEGER"),
-  FLOAT("FLOAT"),
-  STRING("STRING"),
-  OBJECT("OBJECT"),
-  NOT_DEFINED("NOT_DEFINED"),
-  NULL_DEFINED("NULL_DEFINED");
+    BOOLEAN("BOOLEAN"),
+    INTEGER("INTEGER"),
+    FLOAT("FLOAT"),
+    STRING("STRING"),
+    OBJECT("OBJECT"),
+    NOT_DEFINED("NOT_DEFINED"),
+    NULL_DEFINED("NULL_DEFINED");
 
-  // Reverse-lookup map for getting a type from a value
-  private static final Map<String, DefaultConfigurationType> lookup = new HashMap<>();
+    // Reverse-lookup map for getting a type from a value
+    private static final Map<String, DefaultConfigurationType> lookup = new HashMap<>();
 
-  static {
-    for (var configurationType : DefaultConfigurationType.values()) {
-      lookup.put(configurationType.getValue(), configurationType);
+    static {
+        for (var configurationType : DefaultConfigurationType.values()) {
+            lookup.put(configurationType.getValue(), configurationType);
+        }
     }
-  }
 
-  private final String value;
+    private final String value;
 
-  DefaultConfigurationType(final String value) {
-    this.value = value;
-  }
+    DefaultConfigurationType(final String value) {
+        this.value = value;
+    }
 
-  public static DefaultConfigurationType getByValue(String value) {
-    return lookup.get(value);
-  }
+    public static DefaultConfigurationType getByValue(String value) {
+        return lookup.get(value);
+    }
 
-  public final String getValue() {
-    return value;
-  }
+    public final String getValue() {
+        return value;
+    }
 
-  @Override
-  public final String toString() {
-    return name();
-  }
+    @Override
+    public final String toString() {
+        return name();
+    }
 }
