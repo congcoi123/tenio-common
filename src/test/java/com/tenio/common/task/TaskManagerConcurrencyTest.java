@@ -170,6 +170,18 @@ class TaskManagerConcurrencyTest {
     }
 
     @Test
+    void startupAndShutdownMayReportTheSameFailure() {
+        var failed = mock(Task.class);
+        var failure = new IllegalStateException("shared failure");
+        doThrow(failure).when(failed).run();
+        doThrow(failure).when(failed).shutdown();
+
+        assertSame(failure, assertThrows(IllegalStateException.class, () -> manager.create("same", failed)));
+        manager.create("same", task(false));
+        assertEquals(30, manager.getRemainTime("same"));
+    }
+
+    @Test
     void finishedTaskCanBeReplaced() {
         var first = task(false);
         manager.create("same", first);

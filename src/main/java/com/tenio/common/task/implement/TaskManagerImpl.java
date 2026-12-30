@@ -100,7 +100,9 @@ public final class TaskManagerImpl extends SystemLogger implements TaskManager {
             try {
                 task.shutdown();
             } catch (RuntimeException | Error shutdownFailure) {
-                failure.addSuppressed(shutdownFailure);
+                if (shutdownFailure != failure) {
+                    failure.addSuppressed(shutdownFailure);
+                }
             }
             throw failure;
         } finally {

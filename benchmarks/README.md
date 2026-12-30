@@ -26,4 +26,3 @@ Every row prints measured operations, elapsed milliseconds and operations/second
 ```sh
 mvn -Pbenchmarks -Djacoco.skip=true -Dtest=CommonBenchmarkTest -Dtenio.benchmark.suite=quick test
 ```
-
