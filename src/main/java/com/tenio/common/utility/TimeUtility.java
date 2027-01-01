@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -24,30 +24,32 @@ THE SOFTWARE.
 
 package com.tenio.common.utility;
 
+import java.util.concurrent.TimeUnit;
+
 /**
  * A collection of utility methods for time.
  */
 public final class TimeUtility {
 
-  private TimeUtility() {
-    throw new UnsupportedOperationException("This class does not support to create a new instance");
-  }
+    private TimeUtility() {
+        throw new UnsupportedOperationException("This class does not support to create a new instance");
+    }
 
-  /**
-   * Retrieves the current time in seconds.
-   *
-   * @return the current time in seconds
-   */
-  public static long currentTimeSeconds() {
-    return System.currentTimeMillis() / 1000L;
-  }
+    /**
+     * Retrieves the current time in seconds.
+     *
+     * @return the current time in seconds
+     */
+    public static long currentTimeSeconds() {
+        return TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis());
+    }
 
-  /**
-   * Retrieves the current time in milliseconds.
-   *
-   * @return {@link System#currentTimeMillis()}
-   */
-  public static long currentTimeMillis() {
-    return System.currentTimeMillis();
-  }
+    /**
+     * Retrieves the current time in milliseconds.
+     *
+     * @return {@link System#currentTimeMillis()}
+     */
+    public static long currentTimeMillis() {
+        return System.currentTimeMillis();
+    }
 }

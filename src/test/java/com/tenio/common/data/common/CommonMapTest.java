@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -34,48 +34,56 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+/** Verifies typed map access and detached snapshot behavior. */
 @DisplayName("Unit Test Cases For Common Map")
 class CommonMapTest {
 
-  private final CommonMap commonMap = CommonMap.newInstance();
-  private final CommonMap dummyMap = CommonMap.newInstance();
-  private final CommonArray dummyArray = CommonArray.newInstance();
+    private final CommonMap commonMap;
+    private final CommonMap dummyMap;
+    private final CommonArray dummyArray;
 
-  @BeforeEach
-  void initialization() {
-    commonMap.add("double", 100.0).add("float", 100.0F).add("long", 100L).add("integer", 100)
-        .add("string", "test").add("boolean", true).add("common object", dummyMap)
-        .add("common object array", dummyArray).add("object", dummyMap);
-  }
+    /** Initializes the CommonMapTest instance state. */
+    CommonMapTest() {
+        this.commonMap = CommonMap.newInstance();
+        this.dummyMap = CommonMap.newInstance();
+        this.dummyArray = CommonArray.newInstance();
+    }
 
-  @Test
-  @DisplayName("Allow fetching all inserted data")
-  void itShouldFetchAllInsertedData() {
-    assertAll("itShouldFetchAllInsertedData",
-        () -> assertEquals(100.0, commonMap.getDouble("double")),
-        () -> assertEquals(100.0f, commonMap.getFloat("float")),
-        () -> assertEquals(100L, commonMap.getLong("long")),
-        () -> assertEquals(100, commonMap.getInt("integer")),
-        () -> assertEquals("test", commonMap.getString("string")),
-        () -> assertTrue(commonMap.getBoolean("boolean")),
-        () -> assertEquals(dummyMap, commonMap.getCommonObject("common object")),
-        () -> assertEquals(dummyArray, commonMap.getCommonObjectArray("common object array")),
-        () -> assertEquals(dummyMap, commonMap.getObject("object")));
-  }
+    @BeforeEach
+    void initialization() {
+        commonMap.add("double", 100.0).add("float", 100.0F).add("long", 100L).add("integer", 100)
+                .add("string", "test").add("boolean", true).add("common object", dummyMap)
+                .add("common object array", dummyArray).add("object", dummyMap);
+    }
 
-  @Test
-  @DisplayName("Allow checking existed data")
-  void itShouldCheckTheExistedData() {
-    assertAll("itShouldCheckTheExistedData",
-        () -> assertTrue(commonMap.contains("double")),
-        () -> assertFalse(commonMap.contains("short")));
-  }
+    @Test
+    @DisplayName("Allow fetching all inserted data")
+    void itShouldFetchAllInsertedData() {
+        assertAll("itShouldFetchAllInsertedData",
+                () -> assertEquals(100.0, commonMap.getDouble("double")),
+                () -> assertEquals(100.0f, commonMap.getFloat("float")),
+                () -> assertEquals(100L, commonMap.getLong("long")),
+                () -> assertEquals(100, commonMap.getInt("integer")),
+                () -> assertEquals("test", commonMap.getString("string")),
+                () -> assertTrue(commonMap.getBoolean("boolean")),
+                () -> assertEquals(dummyMap, commonMap.getCommonObject("common object")),
+                () -> assertEquals(dummyArray, commonMap.getCommonObjectArray("common object array")),
+                () -> assertEquals(dummyMap, commonMap.getObject("object")));
+    }
 
-  @Test
-  @DisplayName("An exception should be thrown when a readonly map is tried to modify")
-  void itShouldThrowExceptionWhenTryToModifyReadonlyArray() {
-    var readonlyMap = commonMap.getReadonlyMap();
-    Assertions.assertThrows(UnsupportedOperationException.class,
-        () -> readonlyMap.put("new key", "new value"));
-  }
+    @Test
+    @DisplayName("Allow checking existed data")
+    void itShouldCheckTheExistedData() {
+        assertAll("itShouldCheckTheExistedData",
+                () -> assertTrue(commonMap.contains("double")),
+                () -> assertFalse(commonMap.contains("short")));
+    }
+
+    @Test
+    @DisplayName("An exception should be thrown when a readonly map is tried to modify")
+    void itShouldThrowExceptionWhenTryToModifyReadonlyArray() {
+        var readonlyMap = commonMap.getReadonlyMap();
+        Assertions.assertThrows(UnsupportedOperationException.class,
+                () -> readonlyMap.put("new key", "new value"));
+    }
 }

@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -34,15 +34,15 @@ import java.io.Serial;
  */
 public final class MsgPackOperationException extends RuntimeException {
 
-  @Serial
-  private static final long serialVersionUID = -4038782519959446592L;
+    @Serial
+    private static final long serialVersionUID = -4038782519959446592L;
 
-  /**
-   * Constructor.
-   *
-   * @param exception instance of {@link Exception}
-   */
-  public MsgPackOperationException(Exception exception) {
-    super(exception);
-  }
+    /**
+     * Constructor.
+     *
+     * @param exception instance of {@link Exception}
+     */
+    public MsgPackOperationException(Exception exception) {
+        super(exception);
+    }
 }

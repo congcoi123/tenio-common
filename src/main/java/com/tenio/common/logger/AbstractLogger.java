@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -39,329 +39,375 @@ import org.apache.logging.log4j.Logger;
  */
 public abstract class AbstractLogger {
 
-  /**
-   * An object creation pool instance, which is used for re-using string objects.
-   * see {@link ElementPool}
-   */
-  static final ElementPool<StringBuilder> stringPool = StringBuilderPool.getInstance();
-
-  /**
-   * A Log4j object for each logged class.
-   */
-  final Logger logger = LogManager.getLogger(getClass());
-
-  /**
-   * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
-   * avoid memory leak. Generate log in <b>info</b> level.
-   *
-   * @param where where you put this log
-   * @param tag   the tag type
-   * @param msg   the message content
-   */
-  public void info(StringBuilder where, StringBuilder tag, StringBuilder msg) {
-    if (!isInfoEnabled()) {
-      stringPool.repay(where);
-      stringPool.repay(tag);
-      stringPool.repay(msg);
-      return;
+    /** Initializes the class-specific Log4j logger. */
+    public AbstractLogger() {
+        this.logger = LogManager.getLogger(getClass());
     }
-    var builder = stringPool.get();
-    builder.append("<").append(where).append(">").append("[").append(tag).append("] ").append(msg);
-    logger.info(builder.toString());
-    stringPool.repay(builder);
-    stringPool.repay(where);
-    stringPool.repay(tag);
-    stringPool.repay(msg);
-  }
 
-  /**
-   * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
-   * avoid memory leak. Generate log in <b>info</b> level.
-   *
-   * @param where where you put this log
-   * @param tag   the tag type
-   * @param msg   the message content
-   */
-  public void info(StringBuilder where, String tag, StringBuilder msg) {
-    if (!isInfoEnabled()) {
-      stringPool.repay(where);
-      stringPool.repay(msg);
-      return;
+    /**
+     * An object creation pool instance, which is used for re-using string objects.
+     * see {@link ElementPool}
+     */
+    static final ElementPool<StringBuilder> stringPool = StringBuilderPool.getInstance();
+
+    /**
+     * A Log4j object for each logged class.
+     */
+    final Logger logger;
+
+    /**
+     * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
+     * avoid memory leak. Generate log in <b>info</b> level.
+     *
+     * @param where where you put this log
+     * @param tag   the tag type
+     * @param msg   the message content
+     */
+    public void info(StringBuilder where, StringBuilder tag, StringBuilder msg) {
+        if (!isInfoEnabled()) {
+            stringPool.repay(where);
+            stringPool.repay(tag);
+            stringPool.repay(msg);
+            return;
+        }
+        var builder = stringPool.get();
+        try {
+            builder.append("<").append(where).append(">").append("[").append(tag).append("] ").append(msg);
+            logger.info(builder.toString());
+        } finally {
+            stringPool.repay(builder);
+            stringPool.repay(where);
+            stringPool.repay(tag);
+            stringPool.repay(msg);
+        }
     }
-    var builder = stringPool.get();
-    builder.append("<").append(where).append(">").append("[").append(tag).append("] ").append(msg);
-    logger.info(builder.toString());
-    stringPool.repay(builder);
-    stringPool.repay(where);
-    stringPool.repay(msg);
-  }
 
-  /**
-   * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
-   * avoid memory leak. Generate log in <b>info</b> level.
-   *
-   * @param where where you put this log
-   * @param tag   the tag type
-   * @param msg   the message content
-   */
-  public void info(StringBuilder where, StringBuilder tag, Object msg) {
-    if (!isInfoEnabled()) {
-      stringPool.repay(where);
-      stringPool.repay(tag);
-      return;
+    /**
+     * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
+     * avoid memory leak. Generate log in <b>info</b> level.
+     *
+     * @param where where you put this log
+     * @param tag   the tag type
+     * @param msg   the message content
+     */
+    public void info(StringBuilder where, String tag, StringBuilder msg) {
+        if (!isInfoEnabled()) {
+            stringPool.repay(where);
+            stringPool.repay(msg);
+            return;
+        }
+        var builder = stringPool.get();
+        try {
+            builder.append("<").append(where).append(">").append("[").append(tag).append("] ").append(msg);
+            logger.info(builder.toString());
+        } finally {
+            stringPool.repay(builder);
+            stringPool.repay(where);
+            stringPool.repay(msg);
+        }
     }
-    var builder = stringPool.get();
-    builder.append("[").append(where).append("]").append("[").append(tag).append("] ").append(msg);
-    logger.info(builder.toString());
-    stringPool.repay(builder);
-    stringPool.repay(where);
-    stringPool.repay(tag);
-  }
 
-  /**
-   * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
-   * avoid memory leak. Generate log in <b>info</b> level.
-   *
-   * @param where where you put this log
-   * @param tag   the tag type
-   * @param msg   the message content
-   */
-  public void info(String where, String tag, StringBuilder msg) {
-    if (!isInfoEnabled()) {
-      stringPool.repay(msg);
-      return;
+    /**
+     * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
+     * avoid memory leak. Generate log in <b>info</b> level.
+     *
+     * @param where where you put this log
+     * @param tag   the tag type
+     * @param msg   the message content
+     */
+    public void info(StringBuilder where, StringBuilder tag, Object msg) {
+        if (!isInfoEnabled()) {
+            stringPool.repay(where);
+            stringPool.repay(tag);
+            return;
+        }
+        var builder = stringPool.get();
+        try {
+            builder.append("[").append(where).append("]").append("[").append(tag).append("] ").append(msg);
+            logger.info(builder.toString());
+        } finally {
+            stringPool.repay(builder);
+            stringPool.repay(where);
+            stringPool.repay(tag);
+        }
     }
-    var builder = stringPool.get();
-    builder.append("[").append(where).append("]").append("[").append(tag).append("] ").append(msg);
-    logger.info(builder.toString());
-    stringPool.repay(builder);
-    stringPool.repay(msg);
-  }
 
-  /**
-   * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
-   * avoid memory leak. Generate log in <b>info</b> level.
-   *
-   * @param where where you put this log
-   * @param tag   the tag type
-   * @param msg   the message content
-   */
-  public void info(String where, String tag, Object msg) {
-    if (!isInfoEnabled()) {
-      return;
+    /**
+     * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
+     * avoid memory leak. Generate log in <b>info</b> level.
+     *
+     * @param where where you put this log
+     * @param tag   the tag type
+     * @param msg   the message content
+     */
+    public void info(String where, String tag, StringBuilder msg) {
+        if (!isInfoEnabled()) {
+            stringPool.repay(msg);
+            return;
+        }
+        var builder = stringPool.get();
+        try {
+            builder.append("[").append(where).append("]").append("[").append(tag).append("] ").append(msg);
+            logger.info(builder.toString());
+        } finally {
+            stringPool.repay(builder);
+            stringPool.repay(msg);
+        }
     }
-    var builder = stringPool.get();
-    builder.append("[").append(where).append("]").append("[").append(tag).append("] ").append(msg);
-    logger.info(builder.toString());
-    stringPool.repay(builder);
-  }
 
-  /**
-   * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
-   * avoid memory leak. Generate log in <b>info</b> level.
-   *
-   * @param tag the tag type
-   * @param msg the message content
-   */
-  public void info(StringBuilder tag, StringBuilder msg) {
-    if (!isInfoEnabled()) {
-      stringPool.repay(tag);
-      stringPool.repay(msg);
-      return;
+    /**
+     * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
+     * avoid memory leak. Generate log in <b>info</b> level.
+     *
+     * @param where where you put this log
+     * @param tag   the tag type
+     * @param msg   the message content
+     */
+    public void info(String where, String tag, Object msg) {
+        if (!isInfoEnabled()) {
+            return;
+        }
+        var builder = stringPool.get();
+        try {
+            builder.append("[").append(where).append("]").append("[").append(tag).append("] ").append(msg);
+            logger.info(builder.toString());
+        } finally {
+            stringPool.repay(builder);
+        }
     }
-    var builder = stringPool.get();
-    builder.append("[").append(tag).append("] ").append(msg);
-    logger.info(builder.toString());
-    stringPool.repay(builder);
-    stringPool.repay(tag);
-    stringPool.repay(msg);
-  }
 
-  /**
-   * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
-   * avoid memory leak. Generate log in <b>info</b> level.
-   *
-   * @param tag the tag type
-   * @param msg the message content
-   */
-  public void info(String tag, StringBuilder msg) {
-    if (!isInfoEnabled()) {
-      stringPool.repay(msg);
-      return;
+    /**
+     * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
+     * avoid memory leak. Generate log in <b>info</b> level.
+     *
+     * @param tag the tag type
+     * @param msg the message content
+     */
+    public void info(StringBuilder tag, StringBuilder msg) {
+        if (!isInfoEnabled()) {
+            stringPool.repay(tag);
+            stringPool.repay(msg);
+            return;
+        }
+        var builder = stringPool.get();
+        try {
+            builder.append("[").append(tag).append("] ").append(msg);
+            logger.info(builder.toString());
+        } finally {
+            stringPool.repay(builder);
+            stringPool.repay(tag);
+            stringPool.repay(msg);
+        }
     }
-    var builder = stringPool.get();
-    builder.append("[").append(tag).append("] ").append(msg);
-    logger.info(builder.toString());
-    stringPool.repay(builder);
-    stringPool.repay(msg);
-  }
 
-  /**
-   * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
-   * avoid memory leak. Generate log in <b>info</b> level.
-   *
-   * @param tag the tag type
-   * @param msg the message content
-   */
-  public void info(String tag, Object msg) {
-    if (!isInfoEnabled()) {
-      return;
+    /**
+     * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
+     * avoid memory leak. Generate log in <b>info</b> level.
+     *
+     * @param tag the tag type
+     * @param msg the message content
+     */
+    public void info(String tag, StringBuilder msg) {
+        if (!isInfoEnabled()) {
+            stringPool.repay(msg);
+            return;
+        }
+        var builder = stringPool.get();
+        try {
+            builder.append("[").append(tag).append("] ").append(msg);
+            logger.info(builder.toString());
+        } finally {
+            stringPool.repay(builder);
+            stringPool.repay(msg);
+        }
     }
-    var builder = stringPool.get();
-    builder.append("[").append(tag).append("] ").append(msg);
-    logger.info(builder.toString());
-    stringPool.repay(builder);
-  }
 
-  /**
-   * Only use for warning detection in the server system. Be careful when using
-   * it yourself. You are warned!
-   *
-   * @param info the information
-   */
-  public void warn(Object... info) {
-    if (!isWarnEnabled()) {
-      return;
+    /**
+     * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
+     * avoid memory leak. Generate log in <b>info</b> level.
+     *
+     * @param tag the tag type
+     * @param msg the message content
+     */
+    public void info(String tag, Object msg) {
+        if (!isInfoEnabled()) {
+            return;
+        }
+        var builder = stringPool.get();
+        try {
+            builder.append("[").append(tag).append("] ").append(msg);
+            logger.info(builder.toString());
+        } finally {
+            stringPool.repay(builder);
+        }
     }
-    var builder = stringPool.get();
-    builder.append("\n=========== BEGIN WARNING INFORMATION ===========\n");
-    for (var w : info) {
-      builder.append(w);
+
+    /**
+     * Only use for warning detection in the server system. Be careful when using
+     * it yourself. You are warned!
+     *
+     * @param info the information
+     */
+    public void warn(Object... info) {
+        if (!isWarnEnabled()) {
+            return;
+        }
+        var builder = stringPool.get();
+        try {
+            builder.append("\n=========== BEGIN WARNING INFORMATION ===========\n");
+            for (var w : info) {
+                builder.append(w);
+            }
+            builder.append("\n============ END WARNING INFORMATION ============\n");
+            logger.warn(builder.toString());
+        } finally {
+            stringPool.repay(builder);
+        }
     }
-    builder.append("\n============ END WARNING INFORMATION ============\n");
-    logger.warn(builder.toString());
-    stringPool.repay(builder);
-  }
 
-  /**
-   * Only use for errors/issues detection in the server system. Be careful when using
-   * it yourself. You are warned!
-   *
-   * @param info the information
-   */
-  public void error(Object... info) {
-    if (!isErrorEnabled()) {
-      return;
+    /**
+     * Only use for errors/issues detection in the server system. Be careful when using
+     * it yourself. You are warned!
+     *
+     * @param info the information
+     */
+    public void error(Object... info) {
+        if (!isErrorEnabled()) {
+            return;
+        }
+        var builder = stringPool.get();
+        try {
+            builder.append("\n=========== BEGIN ERROR INFORMATION ===========\n");
+            for (var e : info) {
+                builder.append(e);
+            }
+            builder.append("\n============ END ERROR INFORMATION ============\n");
+            logger.error(builder.toString());
+        } finally {
+            stringPool.repay(builder);
+        }
     }
-    var builder = stringPool.get();
-    builder.append("\n=========== BEGIN ERROR INFORMATION ===========\n");
-    for (var e : info) {
-      builder.append(e);
+
+    /**
+     * Only use for EXCEPTION detection in the server system. Be careful when using
+     * it yourself. You are warned!
+     *
+     * @param cause the reason for this exception
+     * @param extra the extra information
+     */
+    public void error(Throwable cause, Object... extra) {
+        if (!isErrorEnabled()) {
+            return;
+        }
+        var builder = stringPool.get();
+        try {
+            builder.append(Throwables.getStackTraceAsString(cause));
+            if (extra.length > 0) {
+                builder.append("\n=========== BEGIN ERROR INFORMATION ===========\n");
+                for (var e : extra) {
+                    builder.append(e);
+                }
+                builder.append("\n============ END ERROR INFORMATION ============\n");
+            }
+            logger.error(builder.toString());
+        } finally {
+            stringPool.repay(builder);
+        }
     }
-    builder.append("\n============ END ERROR INFORMATION ============\n");
-    logger.error(builder.toString());
-    stringPool.repay(builder);
-  }
 
-  /**
-   * Only use for EXCEPTION detection in the server system. Be careful when using
-   * it yourself. You are warned!
-   *
-   * @param cause the reason for this exception
-   * @param extra the extra information
-   */
-  public void error(Throwable cause, Object... extra) {
-    if (!isErrorEnabled()) {
-      return;
+    /**
+     * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
+     * avoid memory leak. Generate log in <b>error</b> level.
+     * <br>
+     * Only use for EXCEPTION detection in the server system. Be careful when using
+     * it yourself. You are warned!
+     *
+     * @param cause the reason for this exception
+     * @param msg   the extra information
+     */
+    public void error(Throwable cause, StringBuilder msg) {
+        if (!isErrorEnabled()) {
+            stringPool.repay(msg);
+            return;
+        }
+        var builder = stringPool.get();
+        try {
+            builder.append(Throwables.getStackTraceAsString(cause));
+            if (!msg.isEmpty()) {
+                builder.append("\n=========== BEGIN ERROR INFORMATION ===========\n");
+                builder.append(msg);
+                builder.append("\n============ END ERROR INFORMATION ============\n");
+            }
+            logger.error(builder.toString());
+        } finally {
+            stringPool.repay(builder);
+            stringPool.repay(msg);
+        }
     }
-    var builder = stringPool.get();
-    builder.append(Throwables.getStackTraceAsString(cause));
-    if (extra.length > 0) {
-      builder.append("\n=========== BEGIN ERROR INFORMATION ===========\n");
-      for (var e : extra) {
-        builder.append(e);
-      }
-      builder.append("\n============ END ERROR INFORMATION ============\n");
+
+    /**
+     * To generate {@code StringBuilder} for logging information by the
+     * corresponding objects.
+     *
+     * @param objects the corresponding objects, see {@link Object}
+     * @return an instance of the <b>StringBuilder</b>
+     */
+    public StringBuilder buildgen(Object... objects) {
+        var builder = stringPool.get();
+        try {
+            for (var object : objects) {
+                builder.append(object);
+            }
+            return builder;
+        } catch (RuntimeException | Error failure) {
+            stringPool.repay(builder);
+            throw failure;
+        }
     }
-    logger.error(builder.toString());
-    stringPool.repay(builder);
-  }
 
-  /**
-   * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
-   * avoid memory leak. Generate log in <b>error</b> level.
-   * <br>
-   * Only use for EXCEPTION detection in the server system. Be careful when using
-   * it yourself. You are warned!
-   *
-   * @param cause the reason for this exception
-   * @param msg   the extra information
-   */
-  public void error(Throwable cause, StringBuilder msg) {
-    if (!isErrorEnabled()) {
-      stringPool.repay(msg);
-      return;
+    /**
+     * Determines whether the logging level is ERROR.
+     *
+     * @return {@code true} if the logging level is ERROR, {@code false} otherwise
+     */
+    public boolean isErrorEnabled() {
+        return logger.isErrorEnabled();
     }
-    var builder = stringPool.get();
-    builder.append(Throwables.getStackTraceAsString(cause));
-    if (!msg.isEmpty()) {
-      builder.append("\n=========== BEGIN ERROR INFORMATION ===========\n");
-      builder.append(msg);
-      builder.append("\n============ END ERROR INFORMATION ============\n");
+
+    /**
+     * Determines whether the logging level is WARN.
+     *
+     * @return {@code true} if the logging level is WARN, {@code false} otherwise
+     * @since 0.7.0
+     */
+    public boolean isWarnEnabled() {
+        return logger.isWarnEnabled();
     }
-    logger.error(builder.toString());
-    stringPool.repay(builder);
-    stringPool.repay(msg);
-  }
 
-  /**
-   * To generate {@code StringBuilder} for logging information by the
-   * corresponding objects.
-   *
-   * @param objects the corresponding objects, see {@link Object}
-   * @return an instance of the <b>StringBuilder</b>
-   */
-  public StringBuilder buildgen(Object... objects) {
-    var builder = stringPool.get();
-    for (var object : objects) {
-      builder.append(object);
+    /**
+     * Determines whether the logging level is INFO.
+     *
+     * @return {@code true} if the logging level is INFO, {@code false} otherwise
+     */
+    public boolean isInfoEnabled() {
+        return logger.isInfoEnabled();
     }
-    return builder;
-  }
 
-  /**
-   * Determines whether the logging level is ERROR.
-   *
-   * @return {@code true} if the logging level is ERROR, {@code false} otherwise
-   */
-  public boolean isErrorEnabled() {
-    return logger.isErrorEnabled();
-  }
+    /**
+     * Determines whether the logging level is DEBUG.
+     *
+     * @return {@code true} if the logging level is DEBUG, {@code false} otherwise
+     */
+    public boolean isDebugEnabled() {
+        return logger.isDebugEnabled();
+    }
 
-  /**
-   * Determines whether the logging level is WARN.
-   *
-   * @return {@code true} if the logging level is WARN, {@code false} otherwise
-   * @since 0.7.0
-   */
-  public boolean isWarnEnabled() {
-    return logger.isWarnEnabled();
-  }
-
-  /**
-   * Determines whether the logging level is INFO.
-   *
-   * @return {@code true} if the logging level is INFO, {@code false} otherwise
-   */
-  public boolean isInfoEnabled() {
-    return logger.isInfoEnabled();
-  }
-
-  /**
-   * Determines whether the logging level is DEBUG.
-   *
-   * @return {@code true} if the logging level is DEBUG, {@code false} otherwise
-   */
-  public boolean isDebugEnabled() {
-    return logger.isDebugEnabled();
-  }
-
-  /**
-   * Determines whether the logging level is TRACE.
-   *
-   * @return {@code true} if the logging level is TRACE, {@code false} otherwise
-   */
-  public boolean isTraceEnabled() {
-    return logger.isTraceEnabled();
-  }
+    /**
+     * Determines whether the logging level is TRACE.
+     *
+     * @return {@code true} if the logging level is TRACE, {@code false} otherwise
+     */
+    public boolean isTraceEnabled() {
+        return logger.isTraceEnabled();
+    }
 }

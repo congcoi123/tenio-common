@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -29,64 +29,82 @@ package com.tenio.common.utility;
  */
 public final class ByteUtility {
 
-  private ByteUtility() {
-    throw new UnsupportedOperationException("This class does not support to create a new instance");
-  }
+    private ByteUtility() {
+        throw new UnsupportedOperationException("This class does not support to create a new instance");
+    }
 
-  /**
-   * Converts a primitive integer value to an array of binaries.
-   *
-   * @param value the primitive number
-   * @return an array of binaries (Big Endian)
-   */
-  public static byte[] intToBytes(int value) {
-    return new byte[] {(byte) (value >> 24), (byte) (value >> 16), (byte) (value >> 8),
-        (byte) value};
-  }
+    /**
+     * Converts a primitive integer value to an array of binaries.
+     *
+     * @param value the primitive number
+     * @return an array of binaries (Big Endian)
+     */
+    public static byte[] intToBytes(int value) {
+        return writeBytes(value, Integer.BYTES);
+    }
 
-  /**
-   * Converts an array of binaries to an integer value.
-   *
-   * @param bytes an array of binaries
-   * @return an integer number
-   */
-  public static int bytesToInt(byte[] bytes) {
-    return ((bytes[0] & 0xFF) << 24) | ((bytes[1] & 0xFF) << 16) | ((bytes[2] & 0xFF) << 8)
-        | ((bytes[3] & 0xFF));
-  }
+    /**
+     * Converts an array of binaries to an integer value.
+     *
+     * @param bytes an array of binaries
+     * @return an integer number
+     */
+    public static int bytesToInt(byte[] bytes) {
+        return readBytes(bytes, Integer.BYTES);
+    }
 
-  /**
-   * Converts a primitive short value to an array of binaries.
-   *
-   * @param value the primitive number
-   * @return an array of binaries (Big Endian)
-   */
-  public static byte[] shortToBytes(short value) {
-    return new byte[] {(byte) (value >> 8), (byte) value};
-  }
+    /**
+     * Converts a primitive short value to an array of binaries.
+     *
+     * @param value the primitive number
+     * @return an array of binaries (Big Endian)
+     */
+    public static byte[] shortToBytes(short value) {
+        return writeBytes(value, Short.BYTES);
+    }
 
-  /**
-   * Converts an array of binaries to a short value.
-   *
-   * @param bytes an array of binaries
-   * @return a short value number
-   */
-  public static short bytesToShort(byte[] bytes) {
-    return (short) (((bytes[0] & 0xFF) << 8) | ((bytes[1] & 0xFF)));
-  }
+    /**
+     * Converts an array of binaries to a short value.
+     *
+     * @param bytes an array of binaries
+     * @return a short value number
+     */
+    public static short bytesToShort(byte[] bytes) {
+        return (short) readBytes(bytes, Short.BYTES);
+    }
 
-  /**
-   * Resizes the current array of bytes, create a new one.
-   *
-   * @param source   the array of binary source
-   * @param position the position in where the new array will start
-   * @param newSize  the new array's size
-   * @return a new byte array
-   */
-  public static byte[] resizeBytesArray(byte[] source, int position, int newSize) {
-    byte[] binaries = new byte[newSize];
-    System.arraycopy(source, position, binaries, 0, newSize);
+    private static byte[] writeBytes(int value, int width) {
+        byte[] bytes = new byte[width];
+        for (int index = width - 1; index >= 0; index--) {
+            bytes[index] = (byte) value;
+            value >>>= Byte.SIZE;
+        }
+        return bytes;
+    }
 
-    return binaries;
-  }
+    private static int readBytes(byte[] bytes, int width) {
+        if (bytes == null || bytes.length < width) {
+            throw new IllegalArgumentException("Insufficient bytes");
+        }
+        int value = 0;
+        for (int index = 0; index < width; index++) {
+            value = (value << Byte.SIZE) | Byte.toUnsignedInt(bytes[index]);
+        }
+        return value;
+    }
+
+    /**
+     * Resizes the current array of bytes, create a new one.
+     *
+     * @param source   the array of binary source
+     * @param position the position in where the new array will start
+     * @param newSize  the new array's size
+     * @return a new byte array
+     */
+    public static byte[] resizeBytesArray(byte[] source, int position, int newSize) {
+        byte[] binaries = new byte[newSize];
+        System.arraycopy(source, position, binaries, 0, newSize);
+
+        return binaries;
+    }
 }

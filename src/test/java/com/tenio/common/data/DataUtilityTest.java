@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -39,31 +39,32 @@ import java.lang.reflect.Modifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+/** Checks collection factories and format-specific decoding. */
 @DisplayName("Unit Test Cases For Data Utility")
 class DataUtilityTest {
 
-  @Test
-  @DisplayName("Throw an exception when the class's instance is attempted creating")
-  void createNewInstanceShouldThrowException() throws NoSuchMethodException {
-    var constructor = DataUtility.class.getDeclaredConstructor();
-    assertTrue(Modifier.isPrivate(constructor.getModifiers()));
-    assertThrows(InvocationTargetException.class, () -> {
-      constructor.setAccessible(true);
-      constructor.newInstance();
-    });
-  }
+    @Test
+    @DisplayName("Throw an exception when the class's instance is attempted creating")
+    void createNewInstanceShouldThrowException() throws NoSuchMethodException {
+        var constructor = DataUtility.class.getDeclaredConstructor();
+        assertTrue(Modifier.isPrivate(constructor.getModifiers()));
+        assertThrows(InvocationTargetException.class, () -> {
+            constructor.setAccessible(true);
+            constructor.newInstance();
+        });
+    }
 
-  @Test
-  @DisplayName("Provided creation methods should work properly")
-  void instancesCreationShouldWork() {
-    assertAll("instancesCreationShouldWork",
-        () -> assertInstanceOf(ZeroArray.class, DataUtility.newZeroArray()),
-        () -> assertInstanceOf(ZeroMap.class, DataUtility.newZeroMap()),
-        () -> assertInstanceOf(MsgPackMap.class, DataUtility.newMsgMap()));
+    @Test
+    @DisplayName("Provided creation methods should work properly")
+    void instancesCreationShouldWork() {
+        assertAll("instancesCreationShouldWork",
+                () -> assertInstanceOf(ZeroArray.class, DataUtility.newZeroArray()),
+                () -> assertInstanceOf(ZeroMap.class, DataUtility.newZeroMap()),
+                () -> assertInstanceOf(MsgPackMap.class, DataUtility.newMsgMap()));
 
-    var zeroMapBinaries = ZeroUtility.mapToBinaries(ZeroUtility.newZeroMap());
-    var msgPackBinaries = MsgPackUtility.serialize(MsgPackMap.newInstance().putBoolean("a", true));
-    assertInstanceOf(ZeroMap.class, DataUtility.binariesToCollection(DataType.ZERO, zeroMapBinaries));
-    assertInstanceOf(MsgPackMap.class, DataUtility.binariesToCollection(DataType.MSG_PACK, msgPackBinaries));
-  }
+        var zeroMapBinaries = ZeroUtility.mapToBinaries(ZeroUtility.newZeroMap());
+        var msgPackBinaries = MsgPackUtility.serialize(MsgPackMap.newInstance().putBoolean("a", true));
+        assertInstanceOf(ZeroMap.class, DataUtility.binariesToCollection(DataType.ZERO, zeroMapBinaries));
+        assertInstanceOf(MsgPackMap.class, DataUtility.binariesToCollection(DataType.MSG_PACK, msgPackBinaries));
+    }
 }

@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -31,31 +31,32 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+/** Checks the library-specific exception constructors and messages. */
 @DisplayName("Unit Test Cases For Custom Exceptions")
 class ExceptionTest {
 
-  @Test
-  void testNullElementPoolException() {
-    var exception = new NullElementPoolException("message");
-    assertEquals("message", exception.getMessage());
-  }
+    @Test
+    void testNullElementPoolException() {
+        var exception = new NullElementPoolException("message");
+        assertEquals("message", exception.getMessage());
+    }
 
-  @Test
-  void testMsgPackOperationException() {
-    var cause = new Exception("cause");
-    var exception = new MsgPackOperationException(cause);
-    assertEquals(cause, exception.getCause());
-  }
+    @Test
+    void testMsgPackOperationException() {
+        var cause = new Exception("cause");
+        var exception = new MsgPackOperationException(cause);
+        assertEquals(cause, exception.getCause());
+    }
 
-  @Test
-  void testRunningScheduledTaskException() {
-    var exception = new RunningScheduledTaskException();
-    assertNotNull(exception);
-  }
+    @Test
+    void testRunningScheduledTaskException() {
+        var exception = new RunningScheduledTaskException();
+        assertNotNull(exception);
+    }
 
-  @Test
-  void testUnsupportedMsgPackDataTypeException() {
-    var exception = new UnsupportedMsgPackDataTypeException();
-    assertTrue(exception.getMessage().contains("The data type is not supported"));
-  }
+    @Test
+    void testUnsupportedMsgPackDataTypeException() {
+        var exception = new UnsupportedMsgPackDataTypeException();
+        assertTrue(exception.getMessage().contains("The data type is not supported"));
+    }
 }

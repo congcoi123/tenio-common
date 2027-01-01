@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -28,24 +28,27 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
+/** Scheduled task fixture used to exercise normal task manager lifecycle. */
 class DefaultTask implements Task {
 
-  public static final int DELAY_SECOND = 10;
+    /** Delay before the fixture task runs, in seconds. */
 
-  private ScheduledFuture<?> scheduler;
+    public static final int DELAY_SECOND = 10;
 
-  @Override
-  public void run() {
-    scheduler = Executors.newSingleThreadScheduledExecutor()
-        .schedule(() -> System.out.println("test task"), DELAY_SECOND, TimeUnit.SECONDS);
-  }
+    private ScheduledFuture<?> scheduler;
 
-  @Override
-  public ScheduledFuture<?> getScheduler() {
-    return scheduler;
-  }
+    @Override
+    public void run() {
+        scheduler = Executors.newSingleThreadScheduledExecutor()
+                .schedule(() -> System.out.println("test task"), DELAY_SECOND, TimeUnit.SECONDS);
+    }
 
-  @Override
-  public void shutdown() {
-  }
+    @Override
+    public ScheduledFuture<?> getScheduler() {
+        return scheduler;
+    }
+
+    @Override
+    public void shutdown() {
+    }
 }

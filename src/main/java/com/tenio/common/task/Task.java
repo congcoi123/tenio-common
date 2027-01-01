@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -31,23 +31,23 @@ import java.util.concurrent.ScheduledFuture;
  */
 public interface Task {
 
-  /**
-   * Executes a task.
-   */
-  void run();
+    /**
+     * Executes a task.
+     */
+    void run();
 
-  /**
-   * Fetches task's main scheduler.
-   *
-   * @return a {@link ScheduledFuture} instance to manage its task
-   * @since 0.7.0
-   */
-  ScheduledFuture<?> getScheduler();
+    /**
+     * Fetches the main scheduler after run. Return the same scheduler until shutdown.
+     *
+     * @return a {@link ScheduledFuture} instance to manage its task
+     * @since 0.7.0
+     */
+    ScheduledFuture<?> getScheduler();
 
-  /**
-   * Shutdown task.
-   *
-   * @since 0.7.0
-   */
-  void shutdown();
+    /**
+     * Shutdown task.
+     *
+     * @since 0.7.0
+     */
+    void shutdown();
 }

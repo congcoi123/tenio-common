@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -36,62 +36,63 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
+/** Checks operating system detection for the available platform. */
 @DisplayName("Unit Test Cases For OS Utility")
 class OsUtilityTest {
 
-  @Test
-  @DisplayName("Throw an exception when the class's instance is attempted creating")
-  void createNewInstanceShouldThrowException() throws NoSuchMethodException {
-    var constructor = OsUtility.class.getDeclaredConstructor();
-    assertTrue(Modifier.isPrivate(constructor.getModifiers()));
-    assertThrows(InvocationTargetException.class, () -> {
-      constructor.setAccessible(true);
-      constructor.newInstance();
-    });
-  }
+    @Test
+    @DisplayName("Throw an exception when the class's instance is attempted creating")
+    void createNewInstanceShouldThrowException() throws NoSuchMethodException {
+        var constructor = OsUtility.class.getDeclaredConstructor();
+        assertTrue(Modifier.isPrivate(constructor.getModifiers()));
+        assertThrows(InvocationTargetException.class, () -> {
+            constructor.setAccessible(true);
+            constructor.newInstance();
+        });
+    }
 
-  @Test
-  @DisplayName("Test all system types should work")
-  void testAllSystemTypesShouldWork() {
-    System.setProperty("os.name", "mac");
-    assertEquals(OsUtility.OsType.MAC, OsUtility.getOperatingSystemType());
-    System.setProperty("os.name", "darwin");
-    assertEquals(OsUtility.OsType.MAC, OsUtility.getOperatingSystemType());
-    System.setProperty("os.name", "win");
-    assertEquals(OsUtility.OsType.WINDOWS, OsUtility.getOperatingSystemType());
-    System.setProperty("os.name", "nux");
-    assertEquals(OsUtility.OsType.LINUX, OsUtility.getOperatingSystemType());
-    System.setProperty("os.name", "other");
-    assertEquals(OsUtility.OsType.OTHER, OsUtility.getOperatingSystemType());
+    @Test
+    @DisplayName("Test all system types should work")
+    void testAllSystemTypesShouldWork() {
+        System.setProperty("os.name", "mac");
+        assertEquals(OsUtility.OsType.MAC, OsUtility.getOperatingSystemType());
+        System.setProperty("os.name", "darwin");
+        assertEquals(OsUtility.OsType.MAC, OsUtility.getOperatingSystemType());
+        System.setProperty("os.name", "win");
+        assertEquals(OsUtility.OsType.WINDOWS, OsUtility.getOperatingSystemType());
+        System.setProperty("os.name", "nux");
+        assertEquals(OsUtility.OsType.LINUX, OsUtility.getOperatingSystemType());
+        System.setProperty("os.name", "other");
+        assertEquals(OsUtility.OsType.OTHER, OsUtility.getOperatingSystemType());
 
-    assertEquals("MAC", OsUtility.OsType.MAC.toString());
-  }
+        assertEquals("MAC", OsUtility.OsType.MAC.toString());
+    }
 
-  @Test
-  @EnabledIfSystemProperty(named = "os.name", matches = "mac")
-  @DisplayName("Fetch operation system type should return MAC")
-  void getOperatingSystemTypeMac() {
-    assertEquals(OsUtility.OsType.MAC, OsUtility.getOperatingSystemType());
-  }
+    @Test
+    @EnabledIfSystemProperty(named = "os.name", matches = "mac")
+    @DisplayName("Fetch operation system type should return MAC")
+    void getOperatingSystemTypeMac() {
+        assertEquals(OsUtility.OsType.MAC, OsUtility.getOperatingSystemType());
+    }
 
-  @Test
-  @EnabledIfSystemProperty(named = "os.name", matches = "win")
-  @DisplayName("Fetch operation system type should return WINDOWS")
-  void getOperatingSystemTypeWindows() {
-    assertEquals(OsUtility.OsType.WINDOWS, OsUtility.getOperatingSystemType());
-  }
+    @Test
+    @EnabledIfSystemProperty(named = "os.name", matches = "win")
+    @DisplayName("Fetch operation system type should return WINDOWS")
+    void getOperatingSystemTypeWindows() {
+        assertEquals(OsUtility.OsType.WINDOWS, OsUtility.getOperatingSystemType());
+    }
 
-  @Test
-  @EnabledIfSystemProperty(named = "os.name", matches = "nux")
-  @DisplayName("Fetch operation system type should return LINUX")
-  void getOperatingSystemTypeLinux() {
-    assertEquals(OsUtility.OsType.LINUX, OsUtility.getOperatingSystemType());
-  }
+    @Test
+    @EnabledIfSystemProperty(named = "os.name", matches = "nux")
+    @DisplayName("Fetch operation system type should return LINUX")
+    void getOperatingSystemTypeLinux() {
+        assertEquals(OsUtility.OsType.LINUX, OsUtility.getOperatingSystemType());
+    }
 
-  @Test
-  @EnabledOnOs(OS.OTHER)
-  @DisplayName("Fetch operation system type should return OTHER")
-  void getOperatingSystemTypeOther() {
-    assertEquals(OsUtility.OsType.OTHER, OsUtility.getOperatingSystemType());
-  }
+    @Test
+    @EnabledOnOs(OS.OTHER)
+    @DisplayName("Fetch operation system type should return OTHER")
+    void getOperatingSystemTypeOther() {
+        assertEquals(OsUtility.OsType.OTHER, OsUtility.getOperatingSystemType());
+    }
 }

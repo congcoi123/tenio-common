@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -39,170 +39,172 @@ import java.util.Arrays;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+/** Verifies MessagePack map round trips and numeric and array interoperability. */
 @DisplayName("Unit Test Cases For MsgPack Utility")
 class MsgPackUtilityTest {
 
-  @Test
-  @DisplayName("Throw an exception when the class's instance is attempted creating")
-  void createNewInstanceShouldThrowException() throws NoSuchMethodException {
-    var constructor = MsgPackUtility.class.getDeclaredConstructor();
-    assertTrue(Modifier.isPrivate(constructor.getModifiers()));
-    assertThrows(InvocationTargetException.class, () -> {
-      constructor.setAccessible(true);
-      constructor.newInstance();
-    });
-  }
+    @Test
+    @DisplayName("Throw an exception when the class's instance is attempted creating")
+    void createNewInstanceShouldThrowException() throws NoSuchMethodException {
+        var constructor = MsgPackUtility.class.getDeclaredConstructor();
+        assertTrue(Modifier.isPrivate(constructor.getModifiers()));
+        assertThrows(InvocationTargetException.class, () -> {
+            constructor.setAccessible(true);
+            constructor.newInstance();
+        });
+    }
 
-  @Test
-  @DisplayName("Checking whether binaries data is a collection should work")
-  void itShouldReturnCorrectDataCollection() {
-    var msgpackArray = new boolean[] { true, false, true };
-    var msgpackMap = MsgPackUtility.newMsgPackMap().putBoolean("a", true).putBooleanArray("b", msgpackArray);
-    var checkMsgPackMap = MsgPackUtility.deserialize(msgpackMap.toBinaries());
+    @Test
+    @DisplayName("Checking whether binaries data is a collection should work")
+    void itShouldReturnCorrectDataCollection() {
+        var msgpackArray = new boolean[] { true, false, true };
+        var msgpackMap = MsgPackUtility.newMsgPackMap().putBoolean("a", true).putBooleanArray("b", msgpackArray);
+        var checkMsgPackMap = MsgPackUtility.deserialize(msgpackMap.toBinaries());
 
-    assert checkMsgPackMap != null;
-    assertEquals(msgpackMap.getBoolean("a"), checkMsgPackMap.getBoolean("a"));
-    assertEquals(Arrays.toString(msgpackMap.getBooleanArray("b")), Arrays.toString(checkMsgPackMap.getBooleanArray("b")));
-  }
+        assert checkMsgPackMap != null;
+        assertEquals(msgpackMap.getBoolean("a"), checkMsgPackMap.getBoolean("a"));
+        assertEquals(Arrays.toString(msgpackMap.getBooleanArray("b")),
+                Arrays.toString(checkMsgPackMap.getBooleanArray("b")));
+    }
 
-  @Test
-  @DisplayName("Allow adding and fetching data to/from MsgPackArray")
-  void addedDataInArrayShouldMatch() {
-    var origin = new int[] { 10, 20, 30, 40, 50 };
-    var carry = MsgPackUtility.newMsgPackMap().putIntegerArray("k", origin);
-    var actuality = MsgPackUtility.deserialize(carry.toBinaries());
+    @Test
+    @DisplayName("Allow adding and fetching data to/from MsgPackArray")
+    void addedDataInArrayShouldMatch() {
+        var origin = new int[] { 10, 20, 30, 40, 50 };
+        var carry = MsgPackUtility.newMsgPackMap().putIntegerArray("k", origin);
+        var actuality = MsgPackUtility.deserialize(carry.toBinaries());
 
-    assert actuality != null;
-    assertAll("addedDataInArrayShouldMatch",
-        () -> assertEquals(10, actuality.getIntegerArray("k")[0]),
-        () -> assertEquals(20, actuality.getIntegerArray("k")[1]),
-        () -> assertEquals(30, actuality.getIntegerArray("k")[2]),
-        () -> assertEquals(40, actuality.getIntegerArray("k")[3]),
-        () -> assertEquals(50, actuality.getIntegerArray("k")[4])
-    );
-  }
+        assert actuality != null;
+        assertAll("addedDataInArrayShouldMatch",
+                () -> assertEquals(10, actuality.getIntegerArray("k")[0]),
+                () -> assertEquals(20, actuality.getIntegerArray("k")[1]),
+                () -> assertEquals(30, actuality.getIntegerArray("k")[2]),
+                () -> assertEquals(40, actuality.getIntegerArray("k")[3]),
+                () -> assertEquals(50, actuality.getIntegerArray("k")[4])
+        );
+    }
 
-  @Test
-  @DisplayName("Allow adding and fetching data to/from MsgPackMap")
-  void putDataInMapShouldMatch() {
-    var origin = MsgPackUtility.newMsgPackMap();
-    origin.putBoolean("b", true)
-        .putInteger("i", 1000)
-        .putFloat("f", 101.1f)
-        .putString("s", "msgpack")
-        .putMsgPackMap("map", MsgPackMap.newInstance().putBoolean("mapb", true));
-    var actuality = MsgPackUtility.deserialize(origin.toBinaries());
+    @Test
+    @DisplayName("Allow adding and fetching data to/from MsgPackMap")
+    void putDataInMapShouldMatch() {
+        var origin = MsgPackUtility.newMsgPackMap();
+        origin.putBoolean("b", true)
+                .putInteger("i", 1000)
+                .putFloat("f", 101.1f)
+                .putString("s", "msgpack")
+                .putMsgPackMap("map", MsgPackMap.newInstance().putBoolean("mapb", true));
+        var actuality = MsgPackUtility.deserialize(origin.toBinaries());
 
-    assert actuality != null;
-    assertAll("putDataInMapShouldMatch",
-        () -> assertFalse(actuality.contains("out")),
-        () -> assertTrue(actuality.getBoolean("b")),
-        () -> assertEquals(1000, actuality.getInteger("i")),
-        () -> assertEquals(101.1f, actuality.getFloat("f")),
-        () -> assertEquals("msgpack", actuality.getString("s")),
-        () -> assertEquals(origin.getMsgPackMap("map").getBoolean("mapb"), actuality.getMsgPackMap("map").getBoolean(
-            "mapb"))
-    );
+        assert actuality != null;
+        assertAll("putDataInMapShouldMatch",
+                () -> assertFalse(actuality.contains("out")),
+                () -> assertTrue(actuality.getBoolean("b")),
+                () -> assertEquals(1000, actuality.getInteger("i")),
+                () -> assertEquals(101.1f, actuality.getFloat("f")),
+                () -> assertEquals("msgpack", actuality.getString("s")),
+                () -> assertEquals(origin.getMsgPackMap("map").getBoolean("mapb"),
+                        actuality.getMsgPackMap("map").getBoolean("mapb"))
+        );
 
-    var readonlyMap = origin.getReadonlyMap();
-    assertAll("readonlyDataInMapShouldMatch",
-        () -> assertTrue((boolean) readonlyMap.get("b")),
-        () -> assertEquals(1000, (int) readonlyMap.get("i")),
-        () -> assertEquals(101.1f, (float) readonlyMap.get("f")),
-        () -> assertEquals("msgpack", readonlyMap.get("s"))
-    );
-  }
+        var readonlyMap = origin.getReadonlyMap();
+        assertAll("readonlyDataInMapShouldMatch",
+                () -> assertTrue((boolean) readonlyMap.get("b")),
+                () -> assertEquals(1000, (int) readonlyMap.get("i")),
+                () -> assertEquals(101.1f, (float) readonlyMap.get("f")),
+                () -> assertEquals("msgpack", readonlyMap.get("s"))
+        );
+    }
 
-  @Test
-  @DisplayName("Null value should be serialized and deserialized correctly")
-  void nullValueShouldSerializeAndDeserialize() {
-    var origin = MsgPackUtility.newMsgPackMap();
-    origin.putNull("n");
-    origin.putBoolean("b", true);
-    var actuality = MsgPackUtility.deserialize(origin.toBinaries());
-    assertAll("nullValue",
-        () -> assertTrue(actuality.contains("n")),
-        () -> assertTrue(actuality.isNull("n")),
-        () -> assertFalse(actuality.isNull("b"))
-    );
-  }
+    @Test
+    @DisplayName("Null value should be serialized and deserialized correctly")
+    void nullValueShouldSerializeAndDeserialize() {
+        var origin = MsgPackUtility.newMsgPackMap();
+        origin.putNull("n");
+        origin.putBoolean("b", true);
+        var actuality = MsgPackUtility.deserialize(origin.toBinaries());
+        assertAll("nullValue",
+                () -> assertTrue(actuality.contains("n")),
+                () -> assertTrue(actuality.isNull("n")),
+                () -> assertFalse(actuality.isNull("b"))
+        );
+    }
 
-  @Test
-  @DisplayName("Float and String arrays should be serialized and deserialized correctly")
-  void floatAndStringArraysShouldSerializeAndDeserialize() {
-    var origin = MsgPackUtility.newMsgPackMap();
-    origin.putFloatArray("f", new float[]{1.1f, 2.2f});
-    origin.putStringArray("s", new String[]{"alpha", "beta"});
-    var actuality = MsgPackUtility.deserialize(origin.toBinaries());
-    assertAll("floatAndStringArrays",
-        () -> assertEquals(1.1f, actuality.getFloatArray("f")[0]),
-        () -> assertEquals(2.2f, actuality.getFloatArray("f")[1]),
-        () -> assertEquals("alpha", actuality.getStringArray("s")[0]),
-        () -> assertEquals("beta", actuality.getStringArray("s")[1])
-    );
-  }
+    @Test
+    @DisplayName("Float and String arrays should be serialized and deserialized correctly")
+    void floatAndStringArraysShouldSerializeAndDeserialize() {
+        var origin = MsgPackUtility.newMsgPackMap();
+        origin.putFloatArray("f", new float[]{1.1f, 2.2f});
+        origin.putStringArray("s", new String[]{"alpha", "beta"});
+        var actuality = MsgPackUtility.deserialize(origin.toBinaries());
+        assertAll("floatAndStringArrays",
+                () -> assertEquals(1.1f, actuality.getFloatArray("f")[0]),
+                () -> assertEquals(2.2f, actuality.getFloatArray("f")[1]),
+                () -> assertEquals("alpha", actuality.getStringArray("s")[0]),
+                () -> assertEquals("beta", actuality.getStringArray("s")[1])
+        );
+    }
 
-  @Test
-  @DisplayName("All MsgPackMap numeric operations should round trip")
-  void allNumericMsgPackMapOperationsShouldRoundTrip() {
-    var map = MsgPackUtility.newMsgPackMap();
-    map.putByte("b", (byte) 1).putShort("s", (short) 2).putLong("l", 3L)
-        .putDouble("d", 4.5).putByteArray("ba", new byte[]{5})
-        .putShortArray("sa", new short[]{6}).putLongArray("la", new long[]{7})
-        .putDoubleArray("da", new double[]{8.5});
-    var result = MsgPackUtility.deserialize(map.toBinaries());
-    assertAll("numericOperations",
-        () -> assertEquals((byte) 1, result.getByte("b")),
-        () -> assertEquals((short) 2, result.getShort("s")),
-        () -> assertEquals(3L, result.getLong("l")),
-        () -> assertEquals(4.5, result.getDouble("d")),
-        () -> assertEquals((byte) 5, result.getByteArray("ba")[0]),
-        () -> assertEquals((short) 6, result.getShortArray("sa")[0]),
-        () -> assertEquals(7L, result.getLongArray("la")[0]),
-        () -> assertEquals(8.5, result.getDoubleArray("da")[0])
-    );
-  }
+    @Test
+    @DisplayName("All MsgPackMap numeric operations should round trip")
+    void allNumericMsgPackMapOperationsShouldRoundTrip() {
+        var map = MsgPackUtility.newMsgPackMap();
+        map.putByte("b", (byte) 1).putShort("s", (short) 2).putLong("l", 3L)
+                .putDouble("d", 4.5).putByteArray("ba", new byte[]{5})
+                .putShortArray("sa", new short[]{6}).putLongArray("la", new long[]{7})
+                .putDoubleArray("da", new double[]{8.5});
+        var result = MsgPackUtility.deserialize(map.toBinaries());
+        assertAll("numericOperations",
+                () -> assertEquals((byte) 1, result.getByte("b")),
+                () -> assertEquals((short) 2, result.getShort("s")),
+                () -> assertEquals(3L, result.getLong("l")),
+                () -> assertEquals(4.5, result.getDouble("d")),
+                () -> assertEquals((byte) 5, result.getByteArray("ba")[0]),
+                () -> assertEquals((short) 6, result.getShortArray("sa")[0]),
+                () -> assertEquals(7L, result.getLongArray("la")[0]),
+                () -> assertEquals(8.5, result.getDoubleArray("da")[0])
+        );
+    }
 
-  @Test
-  @DisplayName("Serializing a map containing an unsupported type should throw exception")
-  void serializingUnsupportedTypeShouldThrowException() {
-    var map = MsgPackUtility.newMsgPackMap();
-    map.put("key", new Object());
-    assertThrows(UnsupportedMsgPackDataTypeException.class,
-        () -> MsgPackUtility.serialize(map));
-  }
+    @Test
+    @DisplayName("Serializing a map containing an unsupported type should throw exception")
+    void serializingUnsupportedTypeShouldThrowException() {
+        var map = MsgPackUtility.newMsgPackMap();
+        map.put("key", new Object());
+        assertThrows(UnsupportedMsgPackDataTypeException.class,
+                () -> MsgPackUtility.serialize(map));
+    }
 
-  @Test
-  @DisplayName("Byte, Short, Long and Double single values should be packed correctly")
-  void numericSingleValueTypesShouldSerialize() {
-    var map = MsgPackUtility.newMsgPackMap();
-    map.put("b", (byte) 42);
-    map.put("sh", (short) 100);
-    map.put("l", 50000L);
-    map.put("d", 2.5);
-    var result = MsgPackUtility.deserialize(MsgPackUtility.serialize(map));
-    assertAll("numericSingleValues",
-        () -> assertEquals(42, result.getInteger("b")),
-        () -> assertEquals(100, result.getInteger("sh")),
-        () -> assertEquals(50000, result.getInteger("l")),
-        () -> assertEquals(2.5f, result.getFloat("d"))
-    );
-  }
+    @Test
+    @DisplayName("Byte, Short, Long and Double single values should be packed correctly")
+    void numericSingleValueTypesShouldSerialize() {
+        var map = MsgPackUtility.newMsgPackMap();
+        map.put("b", (byte) 42);
+        map.put("sh", (short) 100);
+        map.put("l", 50000L);
+        map.put("d", 2.5);
+        var result = MsgPackUtility.deserialize(MsgPackUtility.serialize(map));
+        assertAll("numericSingleValues",
+                () -> assertEquals(42, result.getInteger("b")),
+                () -> assertEquals(100, result.getInteger("sh")),
+                () -> assertEquals(50000, result.getInteger("l")),
+                () -> assertEquals(2.5f, result.getFloat("d"))
+        );
+    }
 
-  @Test
-  @DisplayName("Byte[], Short[], Long[] and Double[] arrays should be packed correctly")
-  void numericArrayTypesShouldSerialize() {
-    var map = MsgPackUtility.newMsgPackMap();
-    map.put("ba", new byte[]{1, 2, 3});
-    map.put("sha", new short[]{10, 20});
-    map.put("la", new long[]{100L, 200L});
-    map.put("da", new double[]{1.5, 2.5});
-    var result = MsgPackUtility.deserialize(MsgPackUtility.serialize(map));
-    assertAll("numericArrayValues",
-        () -> assertEquals(1, result.getByteArray("ba")[0]),
-        () -> assertEquals(10, result.getIntegerArray("sha")[0]),
-        () -> assertEquals(100, result.getIntegerArray("la")[0]),
-        () -> assertEquals(1.5f, result.getFloatArray("da")[0])
-    );
-  }
+    @Test
+    @DisplayName("Byte[], Short[], Long[] and Double[] arrays should be packed correctly")
+    void numericArrayTypesShouldSerialize() {
+        var map = MsgPackUtility.newMsgPackMap();
+        map.put("ba", new byte[]{1, 2, 3});
+        map.put("sha", new short[]{10, 20});
+        map.put("la", new long[]{100L, 200L});
+        map.put("da", new double[]{1.5, 2.5});
+        var result = MsgPackUtility.deserialize(MsgPackUtility.serialize(map));
+        assertAll("numericArrayValues",
+                () -> assertEquals(1, result.getByteArray("ba")[0]),
+                () -> assertEquals(10, result.getIntegerArray("sha")[0]),
+                () -> assertEquals(100, result.getIntegerArray("la")[0]),
+                () -> assertEquals(1.5f, result.getFloatArray("da")[0])
+        );
+    }
 }

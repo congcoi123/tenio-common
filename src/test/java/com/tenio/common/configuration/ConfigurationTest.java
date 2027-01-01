@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -28,9 +28,9 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collections;
 import java.util.Map;
@@ -41,119 +41,149 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+/** Verifies configuration loading, duplicate handling, typed access and redacted diagnostics. */
 @DisplayName("Unit Test Cases For Configuration")
 class ConfigurationTest {
 
-  private DefaultConfiguration configuration;
+    private DefaultConfiguration configuration;
 
-  @BeforeEach
-  void initialization() {
-    configuration = new DefaultConfiguration();
-    configuration.load("dummy");
-  }
-
-  @Test
-  @DisplayName("It should retrieve all imported data")
-  void shouldRetrieveImportedData() {
-    assertAll("shouldRetrieveImportedData",
-        () -> assertTrue(configuration.getBoolean(DefaultConfigurationType.BOOLEAN)),
-        () -> assertEquals(100F, configuration.getFloat(DefaultConfigurationType.FLOAT)),
-        () -> assertEquals(99, configuration.getInt(DefaultConfigurationType.INTEGER)),
-        () -> assertEquals("test", configuration.getString(DefaultConfigurationType.STRING)),
-        () -> assertEquals(configuration.dummyObject,
-            configuration.get(DefaultConfigurationType.OBJECT))
-    );
-  }
-
-  @Test
-  @DisplayName("Not imported data could not be fetched")
-  void checkNonDefinedConfiguredTypeShouldReturnTrue() {
-    assertAll("checkNonDefinedConfiguredTypeShouldReturnTrue",
-        () -> assertFalse(configuration.isDefined(DefaultConfigurationType.NOT_DEFINED)),
-        () -> assertFalse(configuration.isDefined(DefaultConfigurationType.NULL_DEFINED)));
-  }
-
-  @Test
-  @DisplayName("To be able to clear all configuration data")
-  void clearAllConfigurationsShouldWork() {
-    configuration.clear();
-    assertEquals("{ }", configuration.toString());
-  }
-
-  @Test
-  @DisplayName("Push null key should do nothing")
-  void pushNullKeyShouldDoNothing() {
-    class ConfigurationInternal extends CommonConfiguration {
-        @Override
-        public void load(String file) {}
-        @Override
-        protected void extend(Map<String, String> extProperties) {}
-        public void testPushNull() {
-            push(null, "value");
-        }
+    @BeforeEach
+    void initialization() {
+        configuration = new DefaultConfiguration();
+        configuration.load("dummy");
     }
-    var config = new ConfigurationInternal();
-    config.testPushNull();
-    assertEquals("{ }", config.toString());
-  }
 
-  @Test
-  @DisplayName("Calling extend method should work")
-  void callingExtendMethodShouldWork() {
-    boolean[] extended = {false};
-    class ConfigurationInternal extends CommonConfiguration {
-        @Override
-        public void load(String file) {
-            extend(Collections.emptyMap());
-        }
-        @Override
-        protected void extend(Map<String, String> extProperties) {
-            extended[0] = true;
-        }
+    @Test
+    @DisplayName("It should retrieve all imported data")
+    void shouldRetrieveImportedData() {
+        assertAll("shouldRetrieveImportedData",
+                () -> assertTrue(configuration.getBoolean(DefaultConfigurationType.BOOLEAN)),
+                () -> assertEquals(100F, configuration.getFloat(DefaultConfigurationType.FLOAT)),
+                () -> assertEquals(99, configuration.getInt(DefaultConfigurationType.INTEGER)),
+                () -> assertEquals("test", configuration.getString(DefaultConfigurationType.STRING)),
+                () -> assertEquals(configuration.dummyObject,
+                        configuration.get(DefaultConfigurationType.OBJECT))
+        );
     }
-    var config = new ConfigurationInternal();
-    config.load("dummy");
-    assertTrue(extended[0]);
-  }
 
-  @Test
-  @DisplayName("Duplicate key push should log a warning when logging is enabled")
-  void pushDuplicateKeyWithLoggingEnabledShouldLog() {
-    Configurator.setAllLevels(LogManager.ROOT_LOGGER_NAME, Level.INFO);
-    try {
-      assertDoesNotThrow(() -> {
-        var config = new DefaultConfiguration();
+    @Test
+    @DisplayName("Not imported data could not be fetched")
+    void checkNonDefinedConfiguredTypeShouldReturnTrue() {
+        assertAll("checkNonDefinedConfiguredTypeShouldReturnTrue",
+                () -> assertFalse(configuration.isDefined(DefaultConfigurationType.NOT_DEFINED)),
+                () -> assertFalse(configuration.isDefined(DefaultConfigurationType.NULL_DEFINED)));
+    }
+
+    @Test
+    @DisplayName("To be able to clear all configuration data")
+    void clearAllConfigurationsShouldWork() {
+        configuration.clear();
+        assertEquals("{ }", configuration.toString());
+    }
+
+    @Test
+    @DisplayName("Push null key should do nothing")
+    void pushNullKeyShouldDoNothing() {
+        /** Isolated configurable extension used to exercise the protected extension hook. */
+        class ConfigurationInternal extends CommonConfiguration {
+
+            @Override
+            public void load(String file) {
+                // No input required.
+            }
+
+            @Override
+            protected void extend(Map<String, String> extProperties) {
+                // This fixture does not use extension data.
+            }
+
+            public void testPushNull() {
+                push(null, "value");
+            }
+        }
+
+        var config = new ConfigurationInternal();
+        config.testPushNull();
+        assertEquals("{ }", config.toString());
+    }
+
+    @Test
+    @DisplayName("Calling extend method should work")
+    void callingExtendMethodShouldWork() {
+        boolean[] extended = {false};
+        /** Isolated configurable extension used to exercise the protected extension hook. */
+        class ConfigurationInternal extends CommonConfiguration {
+
+            @Override
+            public void load(String file) {
+                extend(Collections.emptyMap());
+            }
+
+            @Override
+            protected void extend(Map<String, String> extProperties) {
+                extended[0] = true;
+            }
+        }
+
+        var config = new ConfigurationInternal();
         config.load("dummy");
-      });
-    } finally {
-      Configurator.setAllLevels(LogManager.ROOT_LOGGER_NAME, Level.OFF);
+        assertTrue(extended[0]);
     }
-  }
 
-  @Test
-  void missingStringAndBooleanRetainOriginalDefaults() {
-    assertNull(configuration.getString(DefaultConfigurationType.NULL_DEFINED));
-    assertFalse(configuration.getBoolean(DefaultConfigurationType.NULL_DEFINED));
-  }
+    @Test
+    @DisplayName("Duplicate key push should log a warning when logging is enabled")
+    void pushDuplicateKeyWithLoggingEnabledShouldLog() {
+        Configurator.setAllLevels(LogManager.ROOT_LOGGER_NAME, Level.INFO);
+        try {
+            assertDoesNotThrow(() -> {
+                var config = new DefaultConfiguration();
+                config.load("dummy");
+            });
+        } finally {
+            Configurator.setAllLevels(LogManager.ROOT_LOGGER_NAME, Level.OFF);
+        }
+    }
 
-  @Test
-  void typedGettersRequireStringValues() {
-    var config = new DefaultConfiguration();
-    config.push(DefaultConfigurationType.BOOLEAN, Boolean.TRUE);
-    config.push(DefaultConfigurationType.INTEGER, 42);
-    config.push(DefaultConfigurationType.FLOAT, 1.5F);
-    config.push(DefaultConfigurationType.STRING, 42);
+    @Test
+    void missingStringAndBooleanRetainOriginalDefaults() {
+        assertNull(configuration.getString(DefaultConfigurationType.NULL_DEFINED));
+        assertFalse(configuration.getBoolean(DefaultConfigurationType.NULL_DEFINED));
+    }
 
-    assertAll(
-        () -> assertThrows(ClassCastException.class,
-            () -> config.getBoolean(DefaultConfigurationType.BOOLEAN)),
-        () -> assertThrows(ClassCastException.class,
-            () -> config.getInt(DefaultConfigurationType.INTEGER)),
-        () -> assertThrows(ClassCastException.class,
-            () -> config.getFloat(DefaultConfigurationType.FLOAT)),
-        () -> assertThrows(ClassCastException.class,
-            () -> config.getString(DefaultConfigurationType.STRING)),
-        () -> assertThrows(ClassCastException.class,
-            () -> config.isDefined(DefaultConfigurationType.STRING)));
-  }
+    @Test
+    void typedGettersRequireStringValues() {
+        var config = new DefaultConfiguration();
+        config.push(DefaultConfigurationType.BOOLEAN, Boolean.TRUE);
+        config.push(DefaultConfigurationType.INTEGER, 42);
+        config.push(DefaultConfigurationType.FLOAT, 1.5F);
+        config.push(DefaultConfigurationType.STRING, 42);
+
+        assertAll(
+                () -> assertThrows(ClassCastException.class,
+                        () -> config.getBoolean(DefaultConfigurationType.BOOLEAN)),
+                () -> assertThrows(ClassCastException.class,
+                        () -> config.getInt(DefaultConfigurationType.INTEGER)),
+                () -> assertThrows(ClassCastException.class,
+                        () -> config.getFloat(DefaultConfigurationType.FLOAT)),
+                () -> assertThrows(ClassCastException.class,
+                        () -> config.getString(DefaultConfigurationType.STRING)),
+                () -> assertTrue(config.isDefined(DefaultConfigurationType.STRING)));
+    }
+
+    @Test
+    void invalidBooleanAndSensitiveConfigurationDiagnostics() {
+        var config = new DefaultConfiguration();
+        config.push(DefaultConfigurationType.BOOLEAN, "tru");
+        assertThrows(IllegalArgumentException.class,
+                () -> config.getBoolean(DefaultConfigurationType.BOOLEAN));
+        ConfigurationType secret = new ConfigurationType() {
+            @Override
+            public String toString() {
+                return "AUTH_TOKEN";
+            }
+        };
+        config.push(secret, "must-not-appear");
+        assertFalse(config.toString().contains("must-not-appear"));
+        assertTrue(config.toString().contains("[REDACTED]"));
+    }
 }

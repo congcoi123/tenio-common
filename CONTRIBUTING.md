@@ -40,3 +40,8 @@ $ git commit -m "fix: could not find the configuration file"
 - **chore** - updating grunt tasks etc, no production code change.
 - **ci** - ci configure.
 - **perf** - a code change that improves performance.
+
+
+### Logging and initialization
+
+Use TenIO's AbstractLogger/SystemLogger (or composition), with the corresponding enabled-level guard before preparing diagnostic arguments. Keep direct logging backends within the shared logger implementation. Initialize instance-owned fields in constructors, preserving declaration order and constructor delegation; static shared state and lifecycle/injection work remain in their intended scope. The SourceConventionTest verifies these conventions.

@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -27,15 +27,16 @@ package com.tenio.common.custom;
 import org.junit.jupiter.params.converter.ArgumentConversionException;
 import org.junit.jupiter.params.converter.SimpleArgumentConverter;
 
+/** Converts parameterized test input into arrays for utility fixtures. */
 public class StringArrayConverter extends SimpleArgumentConverter {
 
-  @Override
-  protected Object convert(Object source, Class<?> targetType) throws ArgumentConversionException {
-    if (source instanceof String && String[].class.isAssignableFrom(targetType)) {
-      return ((String) source).split("\\s*,\\s*");
-    } else {
-      throw new IllegalArgumentException("Conversion from " + source.getClass() + " to "
-          + targetType + " not supported.");
+    @Override
+    protected Object convert(Object source, Class<?> targetType) throws ArgumentConversionException {
+        if (source instanceof String && String[].class.isAssignableFrom(targetType)) {
+            return ((String) source).split("\\s*,\\s*");
+        } else {
+            throw new IllegalArgumentException("Conversion from " + source.getClass() + " to "
+                    + targetType + " not supported.");
+        }
     }
-  }
 }

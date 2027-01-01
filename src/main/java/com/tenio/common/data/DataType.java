@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -32,51 +32,51 @@ import java.util.Map;
  */
 public enum DataType {
 
-  /**
-   * Uses the internal Zero serialization mechanism.
-   */
-  ZERO((byte) 0),
-  /**
-   * Uses the MsgPack tool.
-   */
-  MSG_PACK((byte) 1);
+    /**
+     * Uses the internal Zero serialization mechanism.
+     */
+    ZERO((byte) 0),
+    /**
+     * Uses the MsgPack tool.
+     */
+    MSG_PACK((byte) 1);
 
-  // Reverse-lookup map for getting a type from a value
-  private static final Map<Byte, DataType> lookup = new HashMap<>();
+    // Reverse-lookup map for getting a type from a value
+    private static final Map<Byte, DataType> lookup = new HashMap<>();
 
-  static {
-    for (var type : DataType.values()) {
-      lookup.put(type.getValue(), type);
+    static {
+        for (var type : DataType.values()) {
+            lookup.put(type.getValue(), type);
+        }
     }
-  }
 
-  private final byte value;
+    private final byte value;
 
-  DataType(byte value) {
-    this.value = value;
-  }
+    DataType(byte value) {
+        this.value = value;
+    }
 
-  /**
-   * Retrieves a type by using its value.
-   *
-   * @param value the value in <code>byte</code>
-   * @return the corresponding {@link DataType} if available, otherwise <code>null</code>
-   */
-  public static DataType getByValue(byte value) {
-    return lookup.get(value);
-  }
+    /**
+     * Retrieves a type by using its value.
+     *
+     * @param value the value in <code>byte</code>
+     * @return the corresponding {@link DataType} if available, otherwise <code>null</code>
+     */
+    public static DataType getByValue(byte value) {
+        return lookup.get(value);
+    }
 
-  /**
-   * Fetches the type's value.
-   *
-   * @return the type's value in <code>byte</code> type
-   */
-  public final byte getValue() {
-    return this.value;
-  }
+    /**
+     * Fetches the type's value.
+     *
+     * @return the type's value in <code>byte</code> type
+     */
+    public final byte getValue() {
+        return this.value;
+    }
 
-  @Override
-  public final String toString() {
-    return name();
-  }
+    @Override
+    public final String toString() {
+        return name();
+    }
 }

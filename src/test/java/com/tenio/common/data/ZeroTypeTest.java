@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -30,15 +30,16 @@ import com.tenio.common.data.zero.ZeroType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+/** Verifies stable wire tags and reverse lookup. */
 @DisplayName("Unit Test Cases For Zero Type")
 class ZeroTypeTest {
 
-  @Test
-  @DisplayName("Test All Enumerated Values")
-  void testAllEnumValues() {
-    for (ZeroType type : ZeroType.values()) {
-      assertEquals(type.name(), type.toString());
-      assertEquals(type, ZeroType.valueOf(type.name()));
+    @Test
+    @DisplayName("Test All Enumerated Values")
+    void testAllEnumValues() {
+        for (ZeroType type : ZeroType.values()) {
+            assertEquals(type.name(), type.toString());
+            assertEquals(type, ZeroType.valueOf(type.name()));
+        }
     }
-  }
 }

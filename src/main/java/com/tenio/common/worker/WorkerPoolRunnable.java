@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -28,72 +28,81 @@ import com.tenio.common.logger.AbstractLogger;
 import java.util.concurrent.BlockingQueue;
 
 /**
- * Worker Poll management class.
+ * Cooperative worker loop for an externally owned task queue.
  */
 public final class WorkerPoolRunnable extends AbstractLogger implements Runnable {
 
-  private final BlockingQueue<Runnable> taskQueue;
-  private final String name;
-  private final int index;
-  private volatile Thread currentThread;
-  private volatile boolean isStopped;
+    private final BlockingQueue<Runnable> taskQueue;
+    private final String name;
+    private final int index;
+    private volatile Thread currentThread;
+    private volatile boolean isStopped;
 
-  /**
-   * Creates a worker pool management.
-   *
-   * @param name      the pool's name
-   * @param index     the index set to differentiate threads
-   * @param taskQueue a queue of tasks
-   */
-  public WorkerPoolRunnable(String name, int index, BlockingQueue<Runnable> taskQueue) {
-    this.taskQueue = taskQueue;
-    this.name = name;
-    this.index = index;
-    isStopped = false;
-  }
+    /**
+     * Creates a worker pool management.
+     *
+     * @param name      the pool's name
+     * @param index     the index set to differentiate threads
+     * @param taskQueue a queue of tasks
+     */
+    public WorkerPoolRunnable(String name, int index, BlockingQueue<Runnable> taskQueue) {
+        this.taskQueue = taskQueue;
+        this.name = name;
+        this.index = index;
+        isStopped = false;
+    }
 
-  /**
-   * Starts a new thread for a worker pool.
-   */
-  public void run() {
-    currentThread = Thread.currentThread();
-    currentThread.setName(String.format("worker-%s-%d", name, index));
-    currentThread.setUncaughtExceptionHandler((thread, cause) -> {
-      if (isErrorEnabled()) {
-        error(cause, thread.getName());
-      }
-    });
+    /**
+     * Starts a new thread for a worker pool.
+     */
+    @Override
+    public void run() {
+        currentThread = Thread.currentThread();
+        currentThread.setName(String.format("worker-%s-%d", name, index));
+        currentThread.setUncaughtExceptionHandler((thread, cause) -> {
+            if (isErrorEnabled()) {
+                error(cause, thread.getName());
+            }
+        });
 
-    while (!isStopped()) {
-      try {
-        Runnable runnable = taskQueue.take();
-        runnable.run();
-      } catch (Throwable cause) {
-        if (isErrorEnabled()) {
-          // log or otherwise report exception but keep pool thread alive.
-          error(cause);
+        try {
+            while (!isStopped()) {
+                try {
+                    Runnable runnable = taskQueue.take();
+                    runnable.run();
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    isStopped = true;
+                } catch (RuntimeException cause) {
+                    if (isErrorEnabled()) {
+                        error(cause);
+                    }
+                }
+            }
+        } finally {
+            isStopped = true;
+            currentThread = null;
         }
-      }
     }
-  }
 
-  /**
-   * Stops the current worker pool.
-   */
-  public void doStop() {
-    isStopped = true;
-    // break pool thread out of dequeue() call.
-    if (currentThread != null) { // Add null check here
-      currentThread.interrupt();
+    /**
+     * Stops the current worker pool.
+     */
+    public void doStop() {
+        isStopped = true;
+        // break pool thread out of dequeue() call.
+        Thread worker = currentThread;
+        if (worker != null) {
+            worker.interrupt();
+        }
     }
-  }
 
-  /**
-   * Checks if the work pool is stopped.
-   *
-   * @return <code>true</code> if the work pool is stopped, otherwise <code>false</code>
-   */
-  public boolean isStopped() {
-    return isStopped;
-  }
+    /**
+     * Checks if the work pool is stopped.
+     *
+     * @return <code>true</code> if the work pool is stopped, otherwise <code>false</code>
+     */
+    public boolean isStopped() {
+        return isStopped;
+    }
 }

@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -31,103 +31,101 @@ import java.util.UUID;
  */
 public final class StringUtility {
 
-  private static final String ALPHA_NUMERIC_STRING =
-      "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstuvxyz";
+    /** ASCII characters available to non-cryptographic random text. */
+    private static final String ALPHA_NUMERIC_STRING =
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstuvwxyz";
 
-  private StringUtility() {
-    throw new UnsupportedOperationException("This class does not support to create a new instance");
-  }
-
-  /**
-   * To generate {@code String} for logging information by the corresponding
-   * objects.
-   *
-   * @param objects the corresponding objects, {@link Object}
-   * @return a string value
-   */
-  public static String strgen(Object... objects) {
-    var builder = new StringBuilder();
-    for (var object : objects) {
-      builder.append(object);
-    }
-    return builder.toString();
-  }
-
-  /**
-   * To generate an unique string in UUID format.
-   *
-   * @return an unique string
-   */
-  public static String getRandomUuid() {
-    return UUID.randomUUID().toString();
-  }
-
-  /**
-   * To generate a randomized string.
-   *
-   * @param length limited size of the text
-   * @return a randomized string that could be duplicated
-   */
-  public static String getRandomTextByLength(int length) {
-    // create StringBuffer size of AlphaNumericString
-    var builder = new StringBuilder(length);
-
-    for (int i = 0; i < length; i++) {
-
-      // generate a random number between
-      // 0 to AlphaNumericString variable length
-      int index = MathUtility.randInt(0, ALPHA_NUMERIC_STRING.length() - 1);
-
-      // add Character one by one in end of sb
-      builder.append(ALPHA_NUMERIC_STRING.charAt(index));
+    private StringUtility() {
+        throw new UnsupportedOperationException("This class does not support to create a new instance");
     }
 
-    return builder.toString();
-  }
-
-  /**
-   * Trims a string from another string.
-   *
-   * @param text   the original text
-   * @param trimBy anchor characters to trim the original text
-   * @return trimmed text
-   * @since 0.5.0
-   */
-  public static String trimStringByString(String text, String trimBy) {
-    if (text == null || trimBy == null) {
-      throw new IllegalArgumentException("Text and trim value must not be null");
-    }
-    if (trimBy.isEmpty()) {
-      return text;
-    }
-    int beginIndex = 0;
-    int endIndex = text.length();
-
-    while (text.substring(beginIndex, endIndex).startsWith(trimBy)) {
-      beginIndex += trimBy.length();
+    /**
+     * To generate {@code String} for logging information by the corresponding
+     * objects.
+     *
+     * @param objects the corresponding objects, {@link Object}
+     * @return a string value
+     */
+    public static String strgen(Object... objects) {
+        var builder = new StringBuilder();
+        for (var object : objects) {
+            builder.append(object);
+        }
+        return builder.toString();
     }
 
-    while (text.substring(beginIndex, endIndex).endsWith(trimBy)) {
-      endIndex -= trimBy.length();
+    /**
+     * To generate an unique string in UUID format.
+     *
+     * @return an unique string
+     */
+    public static String getRandomUuid() {
+        return UUID.randomUUID().toString();
     }
 
-    return text.substring(beginIndex, endIndex);
-  }
+    /**
+     * To generate non-cryptographic randomized text; never use it for credentials.
+     *
+     * @param length limited size of the text
+     * @return a randomized string that could be duplicated
+     */
+    public static String getRandomTextByLength(int length) {
+        var builder = new StringBuilder(length);
 
-  /**
-   * Converts stack trace to formatted texts.
-   *
-   * @param exception the {@link Exception}
-   * @return a {@code string} value which contains exception info
-   */
-  public static String getStackTrace(Exception exception) {
-    StringBuilder stringBuilder = new StringBuilder();
-    StackTraceElement[] stackTraceElements = exception.getStackTrace();
-    stringBuilder.append(exception.getClass().getName()).append(": ").append(exception.getMessage())
-        .append("\n");
-    for (StackTraceElement stackTraceElement : stackTraceElements) {
-      stringBuilder.append("\t at ").append(stackTraceElement.toString()).append("\n");
+        for (int i = 0; i < length; i++) {
+
+            int index = MathUtility.randInt(0, ALPHA_NUMERIC_STRING.length() - 1);
+
+            builder.append(ALPHA_NUMERIC_STRING.charAt(index));
+        }
+
+        return builder.toString();
     }
-    return stringBuilder.toString();
-  }
+
+    /**
+     * Trims a string from another string.
+     *
+     * @param text   the original text
+     * @param trimBy anchor characters to trim the original text
+     * @return trimmed text
+     * @since 0.5.0
+     */
+    public static String trimStringByString(String text, String trimBy) {
+        if (text == null || trimBy == null) {
+            throw new IllegalArgumentException("Text and trim value must not be null");
+        }
+        if (trimBy.isEmpty()) {
+            return text;
+        }
+        int beginIndex = 0;
+        int endIndex = text.length();
+
+        while (endIndex - beginIndex >= trimBy.length() && text.startsWith(trimBy, beginIndex)) {
+            beginIndex += trimBy.length();
+        }
+
+        while (endIndex - beginIndex >= trimBy.length()
+                && text.startsWith(trimBy, endIndex - trimBy.length())) {
+            endIndex -= trimBy.length();
+        }
+
+        return text.substring(beginIndex, endIndex);
+    }
+
+    /**
+     * Converts stack trace to formatted texts.
+     *
+     * @param exception the {@link Exception}
+     * @return a {@code string} value which contains exception info
+     */
+    public static String getStackTrace(Exception exception) {
+        StringBuilder stringBuilder = new StringBuilder();
+        StackTraceElement[] stackTraceElements = exception.getStackTrace();
+        stringBuilder.append(exception.getClass().getName()).append(": ").append(exception.getMessage())
+                .append("\n");
+        for (StackTraceElement stackTraceElement : stackTraceElements) {
+            stringBuilder.append("\t at ").append(stackTraceElement.toString()).append("\n");
+        }
+        return stringBuilder.toString();
+    }
 }

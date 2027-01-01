@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -31,21 +31,21 @@ import com.tenio.common.pool.ElementPool;
  */
 public final class CommonConstant {
 
-  /**
-   * The number of elements in a bulk those created for the first time.
-   *
-   * @see ElementPool
-   */
-  public static final int DEFAULT_NUMBER_ELEMENTS_POOL = 64;
-  /**
-   * When the desired number of elements exceeded the first configuration, the new number of
-   * elements will be added.
-   *
-   * @see ElementPool
-   */
-  public static final int ADDITIONAL_NUMBER_ELEMENTS_POOL = 32;
+    /**
+     * The number of elements in a bulk those created for the first time.
+     *
+     * @see ElementPool
+     */
+    public static final int DEFAULT_NUMBER_ELEMENTS_POOL = 64;
+    /**
+     * When the desired number of elements exceeded the first configuration, the new number of
+     * elements will be added.
+     *
+     * @see ElementPool
+     */
+    public static final int ADDITIONAL_NUMBER_ELEMENTS_POOL = 32;
 
-  private CommonConstant() {
-    throw new UnsupportedOperationException("This class doesn't support to create a new instance");
-  }
+    private CommonConstant() {
+        throw new UnsupportedOperationException("This class doesn't support to create a new instance");
+    }
 }

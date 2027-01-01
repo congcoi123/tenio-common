@@ -1,7 +1,7 @@
 /*
 The MIT License
 
-Copyright (c) 2016-2026 kong <congcoi123@gmail.com>
+Copyright (c) 2016-2027 kong <congcoi123@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -29,25 +29,25 @@ package com.tenio.common.data;
  */
 public interface DataCollection {
 
-  /**
-   * Serializes an object to its corresponding array of <code>bytes</code>.
-   *
-   * @return the object's array of binaries
-   */
-  byte[] toBinaries();
+    /**
+     * Serializes an object to its corresponding array of <code>bytes</code>.
+     *
+     * @return the object's array of binaries
+     */
+    byte[] toBinaries();
 
-  /**
-   * Retrieves the number of elements in collection.
-   *
-   * @return the collection's size
-   */
-  int size();
+    /**
+     * Retrieves the number of elements in collection.
+     *
+     * @return the collection's size
+     */
+    int size();
 
-  /**
-   * Retrieves the data type.
-   *
-   * @return the {@link DataType}
-   * @since 0.6.7
-   */
-  DataType getType();
+    /**
+     * Retrieves the data type.
+     *
+     * @return the {@link DataType}
+     * @since 0.6.7
+     */
+    DataType getType();
 }
