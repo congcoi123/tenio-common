@@ -320,6 +320,11 @@ public final class CheckClassDocumentation {
         private int packagePrivateTestTypes;
         private int qualifiedNameConflicts;
         private int documentedConstants;
-        private final List<String> errors = new ArrayList<>();
+        private final List<String> errors;
+
+        /** Initializes the Inventory instance state. */
+        private Inventory() {
+            this.errors = new ArrayList<>();
+        }
     }
 }

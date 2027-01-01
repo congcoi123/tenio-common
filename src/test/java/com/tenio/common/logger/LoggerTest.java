@@ -47,7 +47,12 @@ class LoggerTest {
     private static final class TestLogger extends AbstractLogger {
     }
 
-    private final TestLogger logger = new TestLogger();
+    private final TestLogger logger;
+
+    /** Initializes the LoggerTest instance state. */
+    LoggerTest() {
+        this.logger = new TestLogger();
+    }
 
     @BeforeAll
     static void initialization() {

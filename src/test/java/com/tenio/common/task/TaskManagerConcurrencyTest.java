@@ -52,9 +52,16 @@ class TaskManagerConcurrencyTest {
     /** Maximum wait for a fixture thread or latch in seconds. */
     private static final int WAIT_SECONDS = 5;
 
-    private final TaskManager manager = TaskManagerImpl.newInstance();
-    private final ExecutorService executor = Executors.newFixedThreadPool(2);
-    private final List<ControlledTask> createdTasks = new ArrayList<>();
+    private final TaskManager manager;
+    private final ExecutorService executor;
+    private final List<ControlledTask> createdTasks;
+
+    /** Initializes the TaskManagerConcurrencyTest instance state. */
+    TaskManagerConcurrencyTest() {
+        this.manager = TaskManagerImpl.newInstance();
+        this.executor = Executors.newFixedThreadPool(2);
+        this.createdTasks = new ArrayList<>();
+    }
 
     @AfterEach
     void cleanup() throws InterruptedException {
@@ -214,13 +221,17 @@ class TaskManagerConcurrencyTest {
     /** Latch-controlled startup fixture exposing deterministic lifecycle race windows. */
     private static final class ControlledTask implements Task {
 
-        private final CountDownLatch started = new CountDownLatch(1);
+        private final CountDownLatch started;
         private final CountDownLatch proceed;
-        private final ScheduledFuture<?> scheduler = mock(ScheduledFuture.class);
-        private final AtomicInteger runCalls = new AtomicInteger();
-        private final AtomicInteger shutdownCalls = new AtomicInteger();
+        private final ScheduledFuture<?> scheduler;
+        private final AtomicInteger runCalls;
+        private final AtomicInteger shutdownCalls;
 
         private ControlledTask(boolean blocked) {
+            this.started = new CountDownLatch(1);
+            this.scheduler = mock(ScheduledFuture.class);
+            this.runCalls = new AtomicInteger();
+            this.shutdownCalls = new AtomicInteger();
             proceed = new CountDownLatch(blocked ? 1 : 0);
             when(scheduler.getDelay(TimeUnit.SECONDS)).thenReturn(30L);
         }

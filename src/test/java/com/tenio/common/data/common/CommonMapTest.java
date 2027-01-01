@@ -38,9 +38,16 @@ import org.junit.jupiter.api.Test;
 @DisplayName("Unit Test Cases For Common Map")
 class CommonMapTest {
 
-    private final CommonMap commonMap = CommonMap.newInstance();
-    private final CommonMap dummyMap = CommonMap.newInstance();
-    private final CommonArray dummyArray = CommonArray.newInstance();
+    private final CommonMap commonMap;
+    private final CommonMap dummyMap;
+    private final CommonArray dummyArray;
+
+    /** Initializes the CommonMapTest instance state. */
+    CommonMapTest() {
+        this.commonMap = CommonMap.newInstance();
+        this.dummyMap = CommonMap.newInstance();
+        this.dummyArray = CommonArray.newInstance();
+    }
 
     @BeforeEach
     void initialization() {

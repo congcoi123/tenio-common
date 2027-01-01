@@ -38,8 +38,14 @@ import org.junit.jupiter.api.Test;
 @DisplayName("Unit Test Cases For Common Array")
 class CommonArrayTest {
 
-    private final CommonArray dummyArray = CommonArray.newInstance();
-    private final CommonArray commonArray = CommonArray.newInstance();
+    private final CommonArray dummyArray;
+    private final CommonArray commonArray;
+
+    /** Initializes the CommonArrayTest instance state. */
+    CommonArrayTest() {
+        this.dummyArray = CommonArray.newInstance();
+        this.commonArray = CommonArray.newInstance();
+    }
 
     @BeforeEach
     void initialization() {

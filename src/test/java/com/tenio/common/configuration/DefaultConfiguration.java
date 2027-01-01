@@ -29,7 +29,12 @@ import java.util.Map;
 /** Test configuration containing string settings and a custom object. */
 class DefaultConfiguration extends CommonConfiguration {
 
-    public final DummyObject dummyObject = new DummyObject();
+    public final DummyObject dummyObject;
+
+    /** Initializes the DefaultConfiguration instance state. */
+    DefaultConfiguration() {
+        this.dummyObject = new DummyObject();
+    }
 
     @Override
     protected void extend(Map<String, String> extProperties) {

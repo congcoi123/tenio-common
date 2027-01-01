@@ -94,3 +94,10 @@ Tests live under `src/test/java/com/tenio/common/` and can also be aggregated in
   documented constants, and cache immutable setup-time lookup metadata. Do not cache mutable
   runtime ownership or dynamic state.
 - CI runs only for pushes or pull requests targeting develop or master.
+
+
+## Logging and constructor initialization
+
+- Initialize named class instance fields in constructors after superclass initialization, in declaration order. Delegating overloads initialize only in the terminal constructor. Static constants, implicit JVM defaults, framework injection and deliberate lifecycle setup stay in their proper scope. Anonymous classes cannot declare constructors.
+- Use AbstractLogger/SystemLogger or compose a logger. Guard the matching enabled level before constructing log arguments; keep application state, counters, callbacks and failure behavior independent of log levels. Do not use raw platform loggers or printStackTrace. Common's AbstractLogger/SystemLogger backend and LoggerBootstrap configuration/intentional startup console output are the narrow implementation exceptions. Backend emissions retain their own level checks and pooled-builder repayment.
+- SourceConventionTest enforces these rules during ordinary Maven tests and checks both positive and negative source examples.

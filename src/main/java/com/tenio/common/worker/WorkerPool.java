@@ -58,7 +58,11 @@ public final class WorkerPool extends SystemLogger {
         ThreadFactory threadFactory = runnable -> {
             var thread = new Thread(runnable, String.format("worker-%s-%d", name, threadIndex.getAndIncrement()));
             thread.setDaemon(true);
-            thread.setUncaughtExceptionHandler((ignored, cause) -> error(cause));
+            thread.setUncaughtExceptionHandler((ignored, cause) -> {
+                if (isErrorEnabled()) {
+                    error(cause);
+                }
+            });
             return thread;
         };
         executor = new ThreadPoolExecutor(noOfThreads, noOfThreads, 0L,

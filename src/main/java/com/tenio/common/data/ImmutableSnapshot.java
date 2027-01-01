@@ -77,9 +77,15 @@ public final class ImmutableSnapshot {
 
     /** Per-copy graph tracking; completed immutable children can be reused safely. */
     private static final class Copier {
-        private final Map<Object, Boolean> visiting = new IdentityHashMap<>();
-        private final Map<Object, Object> completed = new IdentityHashMap<>();
+        private final Map<Object, Boolean> visiting;
+        private final Map<Object, Object> completed;
         private int values;
+
+        /** Initializes the Copier instance state. */
+        private Copier() {
+            this.visiting = new IdentityHashMap<>();
+            this.completed = new IdentityHashMap<>();
+        }
 
         private void check(int depth, int size) {
             if (depth > MAX_NESTING_DEPTH || size < 0 || size > MAX_SNAPSHOT_VALUES - values) {

@@ -41,6 +41,7 @@ public abstract class AbstractLogger {
 
     /** Initializes the class-specific Log4j logger. */
     public AbstractLogger() {
+        this.logger = LogManager.getLogger(getClass());
     }
 
     /**
@@ -52,7 +53,7 @@ public abstract class AbstractLogger {
     /**
      * A Log4j object for each logged class.
      */
-    final Logger logger = LogManager.getLogger(getClass());
+    final Logger logger;
 
     /**
      * Always use {@link #buildgen(Object...)} for creating {@code StringBuilder} to
